@@ -45,7 +45,7 @@ test('calendarBlock: newest month first, more months on request, a tapped day ex
  const p=app.calendarBlock();
  assert.ok(p.indexOf('class="cdet"')>0,'the picked day is explained');
  assert.ok(p.indexOf('Dumbbell Bench')>0&&p.indexOf('22kg × 12')>0&&p.indexOf('Leg Press')>0,'what was trained, best sets');
- assert.ok(p.indexOf('Home')>0,'where');
+ assert.ok(p.indexOf('Gym + home')>0,'where: bench at the gym, leg press at home');
  assert.ok(p.indexOf('short on time')>0,'the note');
  set('hist',{}); assert.equal(app.calendarBlock(),'','nothing logged: no calendar');
 });

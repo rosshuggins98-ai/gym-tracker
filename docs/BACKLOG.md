@@ -279,3 +279,6 @@ below.
 - 2026-12-01: **"Last time" per lift** (from reviewing Ross's split gym/home
   day). A save replaces the last-time sets only for the lifts it ticked;
   each lift keeps its own place and date (`prev._ats`, `prev._dates`).
+- 2026-12-01: **Split days shown properly**: half-filled on the calendar, "Gym +
+  home" with each lift marked, and an add-on's summary without the set count
+  or volume comparison.

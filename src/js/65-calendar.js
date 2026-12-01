@@ -23,11 +23,13 @@ function calMonthHTML(y,m,days){
   '<div class="cgrid">'+['M','T','W','T','F','S','S'].map(x=>'<i>'+x+'</i>').join('')+cells+'</div></div>'; }
 /* What was trained on a day: each lift's best set, where, how it felt, the note. */
 function calDetail(date){ const lifts=[];
- Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date===date) lifts.push({nm:keyName(k),set:setTxt(bestSet(e)),home:placeOf(e)==='home'}); }));
+ Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date===date) lifts.push({nm:keyName(k),set:setTxt(bestSet(e)),home:placeOf(e)==='home',e}); }));
  if(!lifts.length) return '';
- const ef=effortOf(date), wd=new Date(date).toLocaleString('en-GB',{weekday:'long',timeZone:'UTC'});
- return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+(lifts.some(l=>l.home)?'Home':'Gym')+(ef?' · '+EFFORTS[ef]:'')+
-  '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+'</span>').join('<br>')+'</div>'+
+ const ef=effortOf(date), wd=new Date(date).toLocaleString('en-GB',{weekday:'long',timeZone:'UTC'}), at=dayPlace(lifts);
+ /* a split day lists the gym lifts, then the home ones, each marked */
+ if(at==='both') lifts.sort((a,b)=>a.home-b.home);
+ return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+PLACE_LABEL[at]+(ef?' · '+EFFORTS[ef]:'')+
+  '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+(at==='both'?' · '+(l.home?'home':'gym'):'')+'</span>').join('<br>')+'</div>'+
   (sessNoteOf(date)?'<small>'+escHTML(sessNoteOf(date))+'</small>':'')+'</div>'; }
 function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';
  const days=calDays(), ms=calMonths(calMonthsShown).reverse();
@@ -35,7 +37,7 @@ function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';
  return '<h5>Calendar</h5>'+ms.map(x=>{ const g=calMonthHTML(x.y,x.m,days);
    return calPick&&calPick.slice(0,7)===isoOf(x.y,x.m,1).slice(0,7)?g+calDetail(calPick):g; }).join('')+
   (older&&calMonthsShown<6?'<button class="dbtn" id="calMore">Show 6 months</button>':'')+
-  '<div class="note">Filled: a gym session. Ringed: at home. Tap a day to see what you trained.</div>'; }
+  '<div class="note">Filled: a gym session. Ringed: at home. Half-filled: some of each. Tap a day to see what you trained.</div>'; }
 function wireCalendar(){ const box=document.getElementById('calBox'); if(!box) return;
  const redo=()=>{ box.innerHTML=calendarBlock(); wireCalendar(); };
  box.querySelectorAll('.cd.s').forEach(b=>b.addEventListener('click',()=>{ calPick=calPick===b.dataset.date?null:b.dataset.date; redo(); }));

@@ -393,8 +393,11 @@ New module: pick a free number, end the file with a newline.
   one exists, and compared by top weight when not -- otherwise a weight-only
   entry scores as one rep and every gain looks huge.
 - **Calendar** (`65-calendar`): Progress month grids from `allSessionDates()`,
-  newest first, three months (six on "Show 6 months"). Filled dot gym, ringed home
-  (`placeOf`); tapping a day shows its lifts, place, effort and note. Dates are UTC
+  newest first, three months (six on "Show 6 months"). Filled dot gym, ringed home,
+  half-filled for a day with lifts at both (`dayPlace()` → `'both'`, 2026-12-01; the
+  detail then marks each lift gym or home, and "Where you trained" shows a fixed
+  "Gym + home" rather than a toggle that would re-tag the whole day); tapping a
+  day shows its lifts, place, effort and note. Dates are UTC
   ISO days, like `today()` and history.
 - **Milestones** (`69-milestones`): worked out from history on every call
   (`milestones()`), never stored, so sessions from before the feature earn them
@@ -416,6 +419,8 @@ New module: pick a free number, end the file with a newline.
   alone, since the pairing is positional. Rest fires after the second half only.
 - **Session summary**: `summarise(d)` runs *before* `doNewSession` writes history,
   so its PB list compares against the previous record. Keep that ordering.
+  A save on a date that already has history is an add-on (`S.addon`): no
+  "x / planned" sets and no volume comparison against a whole day.
 - **Presets vs routines**: `PRESETS` are the three built-in plans; `routines` are the
   user's saved snapshots. `loadPreset()` snapshots the outgoing plan into routines
   first. `prev`/`cur` are keyed by day id; `lastSrc()` falls back across days and

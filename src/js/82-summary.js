@@ -4,6 +4,9 @@
    saved. Pure data in; showSummary() only renders it. */
 function summarise(d){
  const td=sessionDate(d.id), stale=td<today(), at=sessionPlace(d.id), sw=swapsFor(at), c=cur[d.id]||{}, p=prev[d.id]||{};
+ /* An add-on: this date already has a saved session (gym earlier, two lifts
+    at home now). Its set count and volume aren't held against a whole day. */
+ const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td));
  let setsDone=0, setsPlanned=setCount(d), vol=0, prevVol=0; const pbs=[], tops=[];
  d.items.forEach(it=>{
   const a=c[it.ex]||[], k=hkey(it.ex,sw[it.ex]||null), nm=vName(it.ex,sw[it.ex]||null);
@@ -16,16 +19,17 @@ function summarise(d){
  /* no duration for a workout saved on a later day */
  const start=stale?null:(sessionStart[d.id]||null);
  return {day:d.name+' — '+d.tag+(at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
-  mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null};
+  mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null,addon};
 }
 function showSummary(S){
  const body=document.getElementById('sumBody'); if(!body) return;
  document.getElementById('sumTitle').textContent=S.pbs.length?'Session done — '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Session done';
- const dv=S.prevVol?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
+ const dv=S.prevVol&&!S.addon?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
  let h='<div class="note" style="margin-top:0">'+S.day+' · '+shortDate(S.date)+'</div>'+
-  '<div class="bigstat"><div class="s"><b>'+S.setsDone+'<small style="font-size:13px;color:var(--muted)">/'+S.setsPlanned+'</small></b><span>Sets</span></div>'+
+  (S.addon?'<div class="note" style="margin-top:0">Added to '+shortDate(S.date)+'\'s session: one day, one rating.</div>':'')+
+  '<div class="bigstat"><div class="s"><b>'+S.setsDone+(S.addon?'':'<small style="font-size:13px;color:var(--muted)">/'+S.setsPlanned+'</small>')+'</b><span>Sets</span></div>'+
   '<div class="s"><b>'+S.vol+'</b><span>kg moved</span></div>'+
-  '<div class="s"><b>'+(S.mins!==null?S.mins:'—')+'</b><span>Minutes</span></div></div>';
+  '<div class="s"><b>'+(S.mins!==null?S.mins:'—')+'</b><span>'+(S.mins===1?'Minute':'Minutes')+'</span></div></div>';
  if(dv!==null) h+='<div class="note">'+(dv>0?'+':'')+dv+'% volume vs last time on this day ('+S.prevVol+'kg).</div>';
  /* showSummary runs after doNewSession has written history, so a milestone
     this session reached is already there to find. */

@@ -50,21 +50,26 @@ function placeBar(d){
    lifts listed are the dumbbell ones first, since their weights give a home
    session away (20.5, 22.5). */
 let placeAll=false;
+/* A day's place: 'gym', 'home', or 'both' when some lifts were at each (a
+   gym session finished off at home, 2026-12-01). */
+function dayPlace(list){ const h=list.some(x=>placeOf(x.e)==='home'), g=list.some(x=>placeOf(x.e)!=='home'); return h&&g?'both':h?'home':'gym'; }
+const PLACE_LABEL={gym:'Gym',home:'Home',both:'Gym + home'};
 function sessionsByDate(){ const by={};
  Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ (by[e.date]=by[e.date]||[]).push({k,e}); }));
- return Object.keys(by).sort().reverse().map(date=>({date,at:by[date].some(x=>placeOf(x.e)==='home')?'home':'gym',
+ return Object.keys(by).sort().reverse().map(date=>({date,at:dayPlace(by[date]),
   lifts:by[date].sort((a,b)=>(incDefault(b.k)===2)-(incDefault(a.k)===2)).map(x=>keyName(x.k)+' '+x.e.top)})); }
 function placeBlock(){ const ss=sessionsByDate(); if(!ss.length) return '';
  const show=placeAll?ss:ss.slice(0,8);
  return '<h5>Where you trained</h5>'+show.map(s=>'<div class="plrow"><span class="dt">'+shortDate(s.date)+'</span>'+
   '<span class="ls">'+(effortOf(s.date)?'<i class="eff '+effortOf(s.date)+'">'+EFFORTS[effortOf(s.date)]+'</i>':'')+s.lifts.slice(0,3).join(', ')+
    (sessNoteOf(s.date)?'<small class="pnote">'+escHTML(sessNoteOf(s.date))+'</small>':'')+'</span>'+
-  '<button class="mini hpl'+(s.at==='home'?' home':'')+'" data-date="'+s.date+'">'+PLACES[s.at]+'</button></div>').join('')+
+  (s.at==='both'?'<span class="mini hpl both">Gym + home</span>':
+   '<button class="mini hpl'+(s.at==='home'?' home':'')+'" data-date="'+s.date+'">'+PLACES[s.at]+'</button>')+'</div>').join('')+
   (ss.length>show.length?'<button class="dbtn" id="plMore">Show all '+ss.length+' sessions</button>':'')+
-  '<div class="note">Tap to switch a session between gym and home. The coach and your "last time" weights only compare sessions from the same place, so gym 22kg and home 22.5kg aren\'t read as progress.</div>'; }
+  '<div class="note">Tap to switch a session between gym and home (a day split between the two stays as it is). The coach and your "last time" weights only compare sessions from the same place, so gym 22kg and home 22.5kg aren\'t read as progress.</div>'; }
 function wirePlace(){ const box=document.getElementById('placeBox'); if(!box) return;
  const redo=()=>{ box.innerHTML=placeBlock(); wirePlace(); };
- box.querySelectorAll('.plrow .hpl').forEach(b=>b.addEventListener('click',async()=>{
+ box.querySelectorAll('.plrow button.hpl').forEach(b=>b.addEventListener('click',async()=>{
   await tagDate(b.dataset.date,b.classList.contains('home')?'gym':'home'); redo(); render(); }));
  const m=document.getElementById('plMore'); if(m) m.addEventListener('click',()=>{ placeAll=true; redo(); }); }
 /* --- Home kit: swap the plan to what the home equipment can do ----------
