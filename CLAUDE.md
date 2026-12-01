@@ -161,7 +161,7 @@ sets) → `68-chart` → `69-milestones` (milestones, monthly review) → `70-ed
 `71-strength` (strengths and focus, bench standards, Strength Level links) →
 `72-routines` → `74-theme` → `76-data`
 (export/import) → `78-onthefly` (today-only extras, skips) → `80-bodyweight` →
-`82-summary` → `84-autobackup` → `85-unsaved` (dating a workout, the unsaved-workout card) →
+`82-summary` → `83-sessions` (session log) → `84-autobackup` → `85-unsaved` (dating a workout, the unsaved-workout card) →
 `86-actions` (finish) → `90-migrate` → `99-boot`.
 New module: pick a free number, end the file with a newline.
 
@@ -346,6 +346,27 @@ New module: pick a free number, end the file with a newline.
   so a home add-on on a tab used at the gym earlier the same day doesn't wipe
   the gym lifts' last time. `_date`/`_at` are the latest save, used for "days
   done" and as the fallback for older prevs.
+- **Split sessions** (2026-12-01, Ross asked: gym, then finish a lift or two
+  at home, one Finish).
+  - Ticking a set stamps it with what it was done as and where:
+    `y.al` (the swap name, `''` = planned), `y.k` (its history key) and
+    `y.at`. `stampSet`/`unstampSet` do this, called from the tick handler only.
+  - `curAlt(dId, exId)` is the exercise a card shows. It's the stamped one
+    once a set is ticked, else `swaps`, so a started lift keeps its exercise
+    when the place switches. The card, `lastSrc`, `warmLast`, `warmSuggest`,
+    the summary and `finishChecks` read it.
+  - `doNewSession` files ticked sets by `setGroups()`, one group per
+    (key, place). Unstamped sets from before this build fall back to the
+    swap and place at Finish. A warm-up-only group isn't an entry.
+  - `mergePrev` takes `_keys`/`_ats` from the stamps.
+  - The summary reads "gym, then home".
+- **Session log** (`83-sessions`, `gt4_sessions`, `sessions` in backups,
+  2026-12-01): `logSession()` adds one record per Finish:
+  `{date, day, name, at:'gym'|'home'|'both', start, end, sets, lifts}`.
+  `start`/`end` are null for a workout saved on a later day. A date can hold
+  several (a gym session and a home add-on). The calendar detail shows
+  `sessionLines(date)`. Days before 2026-12-01 have no records, and every
+  reader copes with that.
 - **Effort** (`59-effort`): Felt strong / Normal / Hard work / Tired or unwell
   (keys `easy`/`solid`/`hard`/`off`; relabelled 2026-10-26), kept per date in
   `efforts` (`gt4_effort`, `effort` in backups), not on history entries. Picking

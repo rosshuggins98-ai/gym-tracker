@@ -29,6 +29,7 @@ function calDetail(date){ const lifts=[];
  /* a split day lists the gym lifts, then the home ones, each marked */
  if(at==='both') lifts.sort((a,b)=>a.home-b.home);
  return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+PLACE_LABEL[at]+(ef?' · '+EFFORTS[ef]:'')+
+  (sessionsOn(date).length?'<small class="csess">'+sessionLines(date).join('<br>')+'</small>':'')+
   '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+(at==='both'?' · '+(l.home?'home':'gym'):'')+'</span>').join('<br>')+'</div>'+
   (sessNoteOf(date)?'<small>'+escHTML(sessNoteOf(date))+'</small>':'')+'</div>'; }
 function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';

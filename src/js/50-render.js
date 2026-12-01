@@ -51,14 +51,14 @@ function render(){
 }
 function skippedCard(it,d){
  const c=document.createElement('div'); c.className='ex skipped';
- c.innerHTML='<div class="ex-head"><div><div class="name">'+vName(it.ex,swaps[it.ex]||null)+'</div>'+
+ c.innerHTML='<div class="ex-head"><div><div class="name">'+vName(it.ex,curAlt(d.id,it.ex))+'</div>'+
   '<div class="meta"><span class="pill reps">skipped today · back next session</span></div></div>'+
   '<div class="setfoot" style="padding:0"><button>Undo</button></div></div>';
  c.querySelector('button').addEventListener('click',()=>{ unskip(it); render(); });
  return c;
 }
 function card(it,d,idx){
- const exId=it.ex, alt=swaps[exId]||null, name=vName(exId,alt), reps=repsFor(it);
+ const exId=it.ex, alt=curAlt(d.id,exId), name=vName(exId,alt), reps=repsFor(it);
  const k0=hkey(exId,alt), role=ssRole(d,idx), partner=ssPartner(d,idx);
  const noteText=noteFor(k0);
  const notePreview=noteText?'<div class="exnote">'+
@@ -119,6 +119,7 @@ function card(it,d,idx){
    });
   });
   tk.addEventListener('click',()=>{ const y=slot(d.id,exId,ri); y.done=!y.done; tk.classList.toggle('on',y.done);
+   if(y.done) stampSet(y,exId,alt); else unstampSet(y);
    if(y.done){ noteTick(d.id);
     /* the sets after this one take its weight (carryWeight), on screen too */
     const wIs=s.querySelectorAll('.set [data-k="w"]');
@@ -128,7 +129,7 @@ function card(it,d,idx){
    if(y.done){ const full=restAfter(d,idx), a=cur[d.id][exId], wm=full&&isWarmSlot(it,a,ri), nd=wm?null:setNudge(it,a,ri);
     const sec=wm?warmRest(it,a,ri,full):full;
     if(sec){ restStart(sec+(nd?nd.extra:0)); if(nd||wm) document.getElementById('restL').textContent=wm?'Warm-up rest':nd.msg; }
-    else restCue(vName(partner.ex,swaps[partner.ex]||null)); }
+    else restCue(vName(partner.ex,curAlt(d.id,partner.ex))); }
    pills(c,it,d);
    if(y.done&&pbCheck(d.id,exId,k0)) celebratePB();
    done(c,it,d); updateProgress(); queueSave(); flush(); });
@@ -163,14 +164,14 @@ function card(it,d,idx){
  pills(c,it,d); done(c,it,d); return c;
 }
 function pills(c,it,d){
- const exId=it.ex, alt=swaps[exId]||null, k=hkey(exId,alt);
+ const exId=it.ex, alt=curAlt(d.id,exId), k=hkey(exId,alt);
  const rl=repsFor(it).map(r=>(r===null||r==='max')?'max':r).join(' · ');
  const b=pbOf(k);
  const rg=rangeLabel(it);
  let h='<span class="pill reps">'+setsOf(it)+' × '+(rg||rl)+'</span>';
  const idx=d.items.indexOf(it), role=ssRole(d,idx), partner=ssPartner(d,idx);
- if(role==='first') h+='<span class="pill ss">then '+vName(partner.ex,swaps[partner.ex]||null)+', no rest</span>';
- else if(role==='second') h+='<span class="pill ss">after '+vName(partner.ex,swaps[partner.ex]||null)+'</span>';
+ if(role==='first') h+='<span class="pill ss">then '+vName(partner.ex,curAlt(d.id,partner.ex))+', no rest</span>';
+ else if(role==='second') h+='<span class="pill ss">after '+vName(partner.ex,curAlt(d.id,partner.ex))+'</span>';
  if(restFor(it)!==REST_DEFAULT&&role!=='first') h+='<span class="pill reps">rest '+fmtRest(restFor(it))+'</span>';
  if(it.extra)h+='<span class="pill ss">today only</span>';
  if(alt)h+='<span class="pill swap">'+(PLACE==='home'&&alt!==gymSwaps[exId]?'home swap':'swapped')+'</span>';

@@ -430,7 +430,7 @@
  .cutedit input{background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:14px;padding:9px 10px;box-sizing:border-box;width:100%}
  .cutedit input#cutWeeks{width:72px}
  .chartwrap svg .cx-cut{fill:var(--accent);fill-opacity:.13;stroke:none} .cx-cutl{fill:var(--muted);font-size:9px;font-weight:700}
-
+ .cdet small.csess{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin:4px 0 6px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -763,7 +763,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-01c";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-01d";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -969,8 +969,27 @@ let legacyFound=0;
    as logged under the gym swaps. A prev from the other place (gym vs home, its
    _at) is skipped once the lift has history at this one, and that history's
    top set is used instead. */
+/* Split sessions (2026-12-01). A ticked set records what it was done as
+   and where: y.al (the swap name, '' = the planned exercise), y.k (its
+   history key) and y.at ('gym' | 'home'), stamped by stampSet() on tick and
+   cleared on untick. An exercise with a stamped ticked set keeps that
+   exercise when the place switches (curAlt), so leg press done at the gym
+   stays leg press after tapping Home, and Finish files each set under its
+   own key and place (setGroups). Sets ticked before this build carry no
+   stamp and fall back to the swap and place at Finish, as before. */
+function stampSet(y,exId,alt){ y.al=alt||''; y.k=hkey(exId,alt||null); y.at=PLACE; }
+function unstampSet(y){ delete y.al; delete y.k; delete y.at; }
+function curAlt(dId,exId){ const a=cur[dId]&&cur[dId][exId];
+ if(Array.isArray(a)){ const s=a.find(x=>x&&x.done&&typeof x.al==='string'); if(s) return s.al||null; }
+ return swaps[exId]||null; }
+/* Ticked slots grouped by where they belong: [{k, at, slots}], in tick order.
+   Unstamped slots go to the fallback key/place (sw, at) given. */
+function setGroups(a,exId,sw,at){ const g=[], by={};
+ (a||[]).forEach(x=>{ if(!x||!x.done) return; const k=x.k||hkey(exId,(sw&&sw[exId])||null), p=x.at||at, id=k+'|'+p;
+  if(!by[id]){ by[id]={k,at:p,slots:[]}; g.push(by[id]); } by[id].slots.push(x); });
+ return g; }
 function lastSrc(dId,exId){
- const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
+ const k=hkey(exId,curAlt(dId,exId)), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  const fits=od=>{ const P=prev[od]||{};
   if((P._keys?P._keys[exId]:hkey(exId,gymSwapMap()[exId]||null))!==k) return false;
   return !here.length||placeOf({at:(P._ats&&P._ats[exId])||P._at})===PLACE; };
@@ -993,7 +1012,7 @@ function lastW(dId,exId,i){ const s=lastSrc(dId,exId);
    Leg Press's new warm-up row was showing 160). */
 function warmLast(dId,exId,i,f){ const s=lastSrc(dId,exId), x=s&&s.sets&&s.sets[i];
  if(x&&x.t==='warm'&&x[f]) return x[f];
- const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
+ const k=hkey(exId,curAlt(dId,exId)), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  for(const pool of [here,h]) for(let j=pool.length-1;j>=0;j--){
   const ws=(pool[j].sets||[]).filter(z=>z&&z.t==='warm');
   if(ws.length){ const z=ws[Math.min(i,ws.length-1)]; return z[f]==null?null:z[f]; } }
@@ -1248,14 +1267,14 @@ function render(){
 }
 function skippedCard(it,d){
  const c=document.createElement('div'); c.className='ex skipped';
- c.innerHTML='<div class="ex-head"><div><div class="name">'+vName(it.ex,swaps[it.ex]||null)+'</div>'+
+ c.innerHTML='<div class="ex-head"><div><div class="name">'+vName(it.ex,curAlt(d.id,it.ex))+'</div>'+
   '<div class="meta"><span class="pill reps">skipped today · back next session</span></div></div>'+
   '<div class="setfoot" style="padding:0"><button>Undo</button></div></div>';
  c.querySelector('button').addEventListener('click',()=>{ unskip(it); render(); });
  return c;
 }
 function card(it,d,idx){
- const exId=it.ex, alt=swaps[exId]||null, name=vName(exId,alt), reps=repsFor(it);
+ const exId=it.ex, alt=curAlt(d.id,exId), name=vName(exId,alt), reps=repsFor(it);
  const k0=hkey(exId,alt), role=ssRole(d,idx), partner=ssPartner(d,idx);
  const noteText=noteFor(k0);
  const notePreview=noteText?'<div class="exnote">'+
@@ -1316,6 +1335,7 @@ function card(it,d,idx){
    });
   });
   tk.addEventListener('click',()=>{ const y=slot(d.id,exId,ri); y.done=!y.done; tk.classList.toggle('on',y.done);
+   if(y.done) stampSet(y,exId,alt); else unstampSet(y);
    if(y.done){ noteTick(d.id);
     /* the sets after this one take its weight (carryWeight), on screen too */
     const wIs=s.querySelectorAll('.set [data-k="w"]');
@@ -1325,7 +1345,7 @@ function card(it,d,idx){
    if(y.done){ const full=restAfter(d,idx), a=cur[d.id][exId], wm=full&&isWarmSlot(it,a,ri), nd=wm?null:setNudge(it,a,ri);
     const sec=wm?warmRest(it,a,ri,full):full;
     if(sec){ restStart(sec+(nd?nd.extra:0)); if(nd||wm) document.getElementById('restL').textContent=wm?'Warm-up rest':nd.msg; }
-    else restCue(vName(partner.ex,swaps[partner.ex]||null)); }
+    else restCue(vName(partner.ex,curAlt(d.id,partner.ex))); }
    pills(c,it,d);
    if(y.done&&pbCheck(d.id,exId,k0)) celebratePB();
    done(c,it,d); updateProgress(); queueSave(); flush(); });
@@ -1360,14 +1380,14 @@ function card(it,d,idx){
  pills(c,it,d); done(c,it,d); return c;
 }
 function pills(c,it,d){
- const exId=it.ex, alt=swaps[exId]||null, k=hkey(exId,alt);
+ const exId=it.ex, alt=curAlt(d.id,exId), k=hkey(exId,alt);
  const rl=repsFor(it).map(r=>(r===null||r==='max')?'max':r).join(' · ');
  const b=pbOf(k);
  const rg=rangeLabel(it);
  let h='<span class="pill reps">'+setsOf(it)+' × '+(rg||rl)+'</span>';
  const idx=d.items.indexOf(it), role=ssRole(d,idx), partner=ssPartner(d,idx);
- if(role==='first') h+='<span class="pill ss">then '+vName(partner.ex,swaps[partner.ex]||null)+', no rest</span>';
- else if(role==='second') h+='<span class="pill ss">after '+vName(partner.ex,swaps[partner.ex]||null)+'</span>';
+ if(role==='first') h+='<span class="pill ss">then '+vName(partner.ex,curAlt(d.id,partner.ex))+', no rest</span>';
+ else if(role==='second') h+='<span class="pill ss">after '+vName(partner.ex,curAlt(d.id,partner.ex))+'</span>';
  if(restFor(it)!==REST_DEFAULT&&role!=='first') h+='<span class="pill reps">rest '+fmtRest(restFor(it))+'</span>';
  if(it.extra)h+='<span class="pill ss">today only</span>';
  if(alt)h+='<span class="pill swap">'+(PLACE==='home'&&alt!==gymSwaps[exId]?'home swap':'swapped')+'</span>';
@@ -1795,7 +1815,7 @@ function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==
    session's target (75%, 85% for further rows), on the lift's own step,
    for 10 reps. Empty when there's no target or last weight to go on. */
 function warmSuggest(dId,exId,i){ const d=PLAN.days.find(x=>x.id===dId), it=d&&d.items.find(x=>x.ex===exId); if(!it) return null;
- const k=hkey(exId,swaps[exId]||null), co=coach(k,it);
+ const k=hkey(exId,curAlt(dId,exId)), co=coach(k,it);
  const tw=(co&&co.w>0)?co.w:parseFloat(lastW(dId,exId,wuOf(it))); if(!(tw>0)) return null;
  const step=incFor(k)||2.5, share=[0.55,0.75,0.85][i]||0.85, w=Math.max(step,Math.round(tw*share/step)*step);
  return {w:Math.round(w*100)/100,r:10}; }
@@ -2069,7 +2089,7 @@ function setsByGroup(from,to,live){ const g={};
  Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date<from||e.date>=to) return;
   addSets(g,k,null,Array.isArray(e.sets)&&e.sets.length?e.sets.filter(s=>s.t!=='warm').length:plannedSetsFor(k)); }));
  if(live) liveDays().forEach(id=>Object.keys(cur[id]||{}).forEach(exId=>{
-  addSets(g,hkey(exId,swaps[exId]||null),exId,(cur[id][exId]||[]).filter(x=>x&&x.done&&x.t!=='warm').length); }));
+  setGroups(cur[id][exId],exId,swaps,PLACE).forEach(G=>addSets(g,G.k,exId,G.slots.filter(x=>x.t!=='warm').length)); }));
  return g; }
 /* [{g, done, planned}] for every group the plan trains, least-covered first. */
 function weekBalance(from,to,live){ const p=plannedByGroup(), s=setsByGroup(from,to,live);
@@ -2425,6 +2445,7 @@ function calDetail(date){ const lifts=[];
  /* a split day lists the gym lifts, then the home ones, each marked */
  if(at==='both') lifts.sort((a,b)=>a.home-b.home);
  return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+PLACE_LABEL[at]+(ef?' · '+EFFORTS[ef]:'')+
+  (sessionsOn(date).length?'<small class="csess">'+sessionLines(date).join('<br>')+'</small>':'')+
   '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+(at==='both'?' · '+(l.home?'home':'gym'):'')+'</span>').join('<br>')+'</div>'+
   (sessNoteOf(date)?'<small>'+escHTML(sessNoteOf(date))+'</small>':'')+'</div>'; }
 function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';
@@ -3268,7 +3289,7 @@ function openData(){
 function closeData(){ document.getElementById('databg').classList.remove('show'); }
 document.getElementById('databg').addEventListener('click',e=>{ if(e.target.id==='databg')closeData(); });
 function backup(){ return {app:"gym-tracker",version:4,build:BUILD,exported:new Date().toISOString(),
- plan:PLAN,cur,prev,swaps:gymSwapMap(),homeSwaps:homePicks,history:hist,warm:warmDone,custom,barWeight:BARWEIGHT,notes,weekTarget:WEEKTARGET,routines,bodyweight,incs,place:PLACE,effort:efforts,sessNotes,myAlts,profile,phases}; }
+ plan:PLAN,cur,prev,swaps:gymSwapMap(),homeSwaps:homePicks,history:hist,warm:warmDone,custom,barWeight:BARWEIGHT,notes,weekTarget:WEEKTARGET,routines,bodyweight,incs,place:PLACE,effort:efforts,sessNotes,myAlts,profile,phases,sessions}; }
 function dl(n,t,m){ try{ const b=new Blob([t],{type:m}),u=URL.createObjectURL(b),a=document.createElement('a');
  a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);return true;}catch(e){return false;} }
 function showExport(t,n){ document.getElementById('exportText').value=t;
@@ -3350,11 +3371,12 @@ async function applyImport(){ const d=window.__imp; if(!d)return;
  phases=Array.isArray(d.phases)?d.phases.filter(p=>p&&p.kind==='cut'&&p.start):[];
  notes=d.notes||{}; routines=d.routines||[]; incs=(d.incs&&typeof d.incs==='object')?d.incs:{};
  bodyweight=Array.isArray(d.bodyweight)?d.bodyweight.filter(e=>e&&e.date&&e.kg>0):[];
+ sessions=Array.isArray(d.sessions)?d.sessions.filter(s=>s&&s.date&&s.day):[];
  pruneDays();
  await Promise.all([Store.set('gt4_plan',PLAN),Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_bodyweight',bodyweight),
   Store.set('gt4_hist',hist),Store.set('gt4_swaps',swaps),Store.set('gt4_warm',warmDone),Store.set('gt4_custom',custom),
   Store.set('gt4_barweight',BARWEIGHT),Store.set('gt4_notes',notes),Store.set('gt4_weektarget',WEEKTARGET),
-  Store.set('gt4_routines',routines),Store.set('gt4_incs',incs),Store.set('gt4_place',PLACE),Store.set('gt4_effort',efforts),Store.set('gt4_homeswaps',homePicks),Store.set('gt4_sessnote',sessNotes),Store.set('gt4_myalts',myAlts),Store.set('gt4_profile',profile),Store.set('gt4_phases',phases)]);
+  Store.set('gt4_routines',routines),Store.set('gt4_incs',incs),Store.set('gt4_place',PLACE),Store.set('gt4_effort',efforts),Store.set('gt4_homeswaps',homePicks),Store.set('gt4_sessnote',sessNotes),Store.set('gt4_myalts',myAlts),Store.set('gt4_profile',profile),Store.set('gt4_phases',phases),Store.set('gt4_sessions',sessions)]);
  enterPlace();
  window.__imp=null;
  document.getElementById('importPreview').innerHTML='<b>Restored ✓</b><div class="note">Your data is back.</div>';
@@ -3493,10 +3515,12 @@ function summarise(d){
  const td=sessionDate(d.id), stale=td<today(), at=sessionPlace(d.id), sw=swapsFor(at), c=cur[d.id]||{}, p=prev[d.id]||{};
  /* An add-on: this date already has a saved session (gym earlier, two lifts
     at home now). Its set count and volume aren't held against a whole day. */
- const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td));
+ const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td)), places={};
  let setsDone=0, setsPlanned=setCount(d), vol=0, prevVol=0; const pbs=[], tops=[];
  d.items.forEach(it=>{
-  const a=c[it.ex]||[], k=hkey(it.ex,sw[it.ex]||null), nm=vName(it.ex,sw[it.ex]||null);
+  /* the exercise the sets were ticked as (split sessions), else the swap */
+  const a=c[it.ex]||[], st=a.find(x=>x&&x.done&&typeof x.al==='string'), al=st?(st.al||null):(sw[it.ex]||null), k=hkey(it.ex,al), nm=vName(it.ex,al);
+  a.forEach(x=>{ if(x&&x.done) places[x.at||at]=1; });
   a.forEach(x=>{ if(x&&x.done&&x.t!=='warm') setsDone++; });
   vol+=exVolume(a); if(Array.isArray(p[it.ex])) prevVol+=exVolume(p[it.ex]);
   const e=topWithReps(d.id,it.ex);
@@ -3505,7 +3529,8 @@ function summarise(d){
  });
  /* no duration for a workout saved on a later day */
  const start=stale?null:(sessionStart[d.id]||null);
- return {day:d.name+' — '+d.tag+(at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
+ const both=places.gym&&places.home;
+ return {day:d.name+' — '+d.tag+(both?' · gym, then home':at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
   mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null,addon};
 }
 function showSummary(S){
@@ -3537,6 +3562,35 @@ function showSummary(S){
 function closeSummary(){ document.getElementById('sumbg').classList.remove('show'); }
 document.getElementById('sumbg').addEventListener('click',e=>{ if(e.target.id==='sumbg')closeSummary(); });
 
+/* ============ SESSION LOG ============
+   One record per Finish (2026-12-01, agreed with Ross). History is per
+   lift, so until now nothing said "Workout A, gym then home, 52 minutes":
+   which workout a date was lived only in prev._date, and a session's
+   length was shown on the summary and then lost. gt4_sessions, in backups as
+   `sessions`:
+     {date, day, name, at, start, end, sets, lifts}
+       at     'gym' | 'home' | 'both' (sets ticked at each)
+       start  ms of the first tick, end ms of Finish; both null for a
+              workout saved on a later day (its length isn't known)
+       sets   working sets saved; lifts: the history keys saved
+   A day can hold several (a gym session, then a home add-on). Days from
+   before this build have no record; everything that reads the log copes. */
+let sessions=[];
+function logSession(d,td,at,sw){ const keys=[], places={}; let n=0;
+ d.items.forEach(it=>{ if(it.skip||!topWithReps(d.id,it.ex)) return;
+  setGroups(cur[d.id]&&cur[d.id][it.ex],it.ex,sw,at).forEach(G=>{ const w=G.slots.filter(x=>x.t!=='warm');
+   if(!w.length) return; n+=w.length; places[G.at]=1; if(keys.indexOf(G.k)<0) keys.push(G.k); }); });
+ if(!n) return null;
+ const live=td===today(), start=live?(sessionStart[d.id]||null):null;
+ const rec={date:td,day:d.id,name:d.name,at:places.gym&&places.home?'both':places.home?'home':'gym',
+  start,end:live?Date.now():null,sets:n,lifts:keys};
+ sessions.push(rec); sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.end||0)-(b.end||0));
+ Store.set('gt4_sessions',sessions); return rec; }
+function sessionsOn(date){ return sessions.filter(s=>s.date===date); }
+function sessionMins(s){ return s.start&&s.end&&s.end>s.start?Math.max(1,Math.round((s.end-s.start)/60000)):null; }
+/* "Workout A · gym · 52 min", one line per Finish on a date. */
+function sessionLines(date){ return sessionsOn(date).map(s=>{ const m=sessionMins(s);
+ return escHTML(s.name||'Workout')+' · '+PLACE_LABEL[s.at].toLowerCase()+(m?' · '+m+' min':'')+' · '+s.sets+' set'+(s.sets===1?'':'s'); }); }
 /* ============ AUTO-BACKUP ============
    After every finished session, POST the full backup to serve.py's
    /api/save so a copy lands on disk without the manual export. Strictly
@@ -3687,7 +3741,7 @@ async function finishSave(){ const id=FIN_DAY||ACTIVE; if(!canSave(id)){ finishR
    and working sets ticked without the reps being typed. */
 function finishChecks(d){ const out=[]; let untyped=0;
  d.items.forEach(it=>{ if(it.skip) return;
-  const a=(cur[d.id]&&cur[d.id][it.ex])||[], sets=doneSets(a), k=hkey(it.ex,swaps[it.ex]||null), nm=vName(it.ex,swaps[it.ex]||null);
+  const a=(cur[d.id]&&cur[d.id][it.ex])||[], sets=doneSets(a), alt=curAlt(d.id,it.ex), k=hkey(it.ex,alt), nm=vName(it.ex,alt);
   a.forEach(x=>{ if(repsUnconfirmed(x)) untyped++; });
   const h=hist[k], last=h&&h[h.length-1];
   const sig=ss=>JSON.stringify((ss||[]).map(s=>[s.w,s.r,s.t||'']));
@@ -3731,7 +3785,8 @@ function mergePrev(old,c,d,td,at,sw){ old=old||{}; const P=JSON.parse(JSON.strin
  const ids=d.items.map(it=>it.ex).concat(Object.keys(cp).filter(ex=>!d.items.some(it=>it.ex===ex)));
  ids.forEach(ex=>{ const a=cp[ex]; if(!Array.isArray(a)) return;
   const did=a.some(x=>x&&x.done);
-  if(did||!Array.isArray(old[ex])){ P[ex]=a; P._keys[ex]=hkey(ex,sw[ex]||null); P._ats[ex]=at; P._dates[ex]=td; } });
+  if(did||!Array.isArray(old[ex])){ const G=did?setGroups(a,ex,sw,at):[];
+   P[ex]=a; P._keys[ex]=G.length?G[G.length-1].k:hkey(ex,sw[ex]||null); P._ats[ex]=G.length?G[G.length-1].at:at; P._dates[ex]=td; } });
  P._date=td; P._at=at; return P; }
 /* Finish a day's workout: the active day (the Finish sheet), or another day
    left unsaved (the card in 85-unsaved). Dated by its first ticked set and
@@ -3744,8 +3799,12 @@ async function doNewSession(dId){
   /* An exercise is recorded when a working set with a weight was ticked
      (topWithReps); its top / reps / vol come from entryFromSets, the same
      function that rebuilds an entry after a past set is edited. */
-  const a=cur[d.id]&&cur[d.id][it.ex], sets=doneSets(a), e=topWithReps(d.id,it.ex)?entryFromSets(sets):null;
-  if(e) addHistEntry(hkey(it.ex,sw[it.ex]||null),{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at}); });
+  const a=cur[d.id]&&cur[d.id][it.ex]; if(!topWithReps(d.id,it.ex)) return;
+  /* each group of sets under the exercise and place it was ticked as; a
+     group of warm-ups only (no working set) isn't an entry of its own */
+  setGroups(a,it.ex,sw,at).forEach(G=>{ const sets=doneSets(G.slots), e=entryFromSets(sets);
+   if(e&&e.top!==null) addHistEntry(G.k,{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at:G.at}); }); });
+ logSession(d,td,at,sw);
  if(cur[d.id]&&Object.keys(cur[d.id]).length) prev[d.id]=mergePrev(prev[d.id],cur[d.id],d,td,at,sw);
  endOfSession(d);
  cur[d.id]={}; delete warmDone[d.id]; delete sessionStart[d.id]; delete sessionAt[d.id];
@@ -3890,6 +3949,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
  myAlts=(await Store.get('gt4_myalts'))||{};
  profile=(await Store.get('gt4_profile'))||{};
  phases=(await Store.get('gt4_phases'))||[];
+ sessions=(await Store.get('gt4_sessions'))||[];
  routines=(await Store.get('gt4_routines'))||[];
  lastAuto=(await Store.get('gt4_autobackup'))||null;
  bodyweight=(await Store.get('gt4_bodyweight'))||[];

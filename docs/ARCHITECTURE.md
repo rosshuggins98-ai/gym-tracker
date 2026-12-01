@@ -73,6 +73,7 @@ legacy weights. So a new preset shows real numbers from its first session.
 | `gt4_myalts` | `{exId: [name]}`, swap names typed on the swap sheet (grips, attachments, straps), offered again for that exercise. Each logs under `hkey()` like any swap name. In backups (`myAlts`); a backup without it loads with none |
 | `gt4_profile` | `{sex}` (`'male'`/`'female'`), which bench standards to compare with on Progress (`71-strength`); bodyweight comes from `gt4_bodyweight`. In backups (`profile`); a backup without it loads with none |
 | `gt4_phases` | `[{kind:'cut', start, end, sets, stopped?}]`, cutting phases (`45-phase`). While one has no `stopped`, every plan item shows `min(sets, its sets)` working sets; the plan itself is unchanged. In backups (`phases`); a backup without it loads with none |
+| `gt4_sessions` | `[{date, day, name, at, start, end, sets, lifts}]`, one record per Finish (`83-sessions`); `at` is `'gym'`/`'home'`/`'both'`, `start`/`end` ms (null for a workout saved on a later day). In backups (`sessions`); a backup without it loads with none |
 | `gt4_sessnote` | `{date: text}`, one short note per session date (≤140 chars, stored as typed, escaped when shown). In backups (`sessNotes`); a backup without it loads with none |
 | `gt4_active`, `gt4_theme` | UI state |
 
@@ -136,3 +137,11 @@ this change merges rather than going dark.
 - `app/sw.js` (see CLAUDE.md) caches the shell for offline use once loaded at least
   once over http://. It's network-first, so a brand new build shows as soon as the
   server has it; the cache only answers when the server can't be reached
+
+### Set stamps (2026-12-01)
+A ticked slot in `gt4_cur` also carries `al` (the swap name it was done as,
+`''` = the planned exercise), `k` (its history key) and `at` (`'gym'` /
+`'home'`). Finish files each group of sets by `k` and `at` (`setGroups`), so
+one session can span both places. Slots ticked before this build have none
+and use the swap and place at Finish.
+
