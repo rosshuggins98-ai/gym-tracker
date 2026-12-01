@@ -57,6 +57,22 @@ function addHistEntry(k,ne){ const h=hist[k]||(hist[k]=[]), same=h.find(e=>e.dat
    same.vol=ne.vol; same.sets=ne.sets; }
   same.at=ne.at; return same; }
  let i=h.length; while(i>0&&h[i-1].date>ne.date) i--; h.splice(i,0,ne); return ne; }
+/* The day's "last time" after a save (2026-12-01). A lift with a ticked set
+   takes this session's slots; any other lift keeps what it had, so a
+   home add-on (two sets of shoulder press on Workout A) no longer wipes out
+   the gym session saved on that tab earlier. Each lift carries its own
+   history key (_keys), place (_ats) and date (_dates); _date / _at are the
+   day's latest save, read by "days done" and as the fallback for prevs
+   saved before 2026-12-01, which have no _ats / _dates. */
+function mergePrev(old,c,d,td,at,sw){ old=old||{}; const P=JSON.parse(JSON.stringify(old)), cp=JSON.parse(JSON.stringify(c));
+ const oK=old._keys||{}, oA=old._ats||{}, oD=old._dates||{};
+ P._keys=Object.assign({},oK); P._ats={}; P._dates={};
+ Object.keys(old).forEach(ex=>{ if(ex[0]==='_') return; P._ats[ex]=oA[ex]||old._at||'gym'; P._dates[ex]=oD[ex]||old._date||''; });
+ const ids=d.items.map(it=>it.ex).concat(Object.keys(cp).filter(ex=>!d.items.some(it=>it.ex===ex)));
+ ids.forEach(ex=>{ const a=cp[ex]; if(!Array.isArray(a)) return;
+  const did=a.some(x=>x&&x.done);
+  if(did||!Array.isArray(old[ex])){ P[ex]=a; P._keys[ex]=hkey(ex,sw[ex]||null); P._ats[ex]=at; P._dates[ex]=td; } });
+ P._date=td; P._at=at; return P; }
 /* Finish a day's workout: the active day (the Finish sheet), or another day
    left unsaved (the card in 85-unsaved). Dated by its first ticked set and
    filed under the swaps of the place it was trained. */
@@ -70,12 +86,7 @@ async function doNewSession(dId){
      function that rebuilds an entry after a past set is edited. */
   const a=cur[d.id]&&cur[d.id][it.ex], sets=doneSets(a), e=topWithReps(d.id,it.ex)?entryFromSets(sets):null;
   if(e) addHistEntry(hkey(it.ex,sw[it.ex]||null),{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at}); });
- if(cur[d.id]&&Object.keys(cur[d.id]).length){ prev[d.id]=JSON.parse(JSON.stringify(cur[d.id]));
-  /* _date is read by lastSrc() to pick the most recent day when the same
-     exercise has a prev on more than one. It sits beside the exercise ids
-     (never a valid id itself); older prev blobs have none and lose ties. */
-  prev[d.id]._date=td; prev[d.id]._at=at;
-  prev[d.id]._keys={}; d.items.forEach(it=>{ prev[d.id]._keys[it.ex]=hkey(it.ex,sw[it.ex]||null); }); }
+ if(cur[d.id]&&Object.keys(cur[d.id]).length) prev[d.id]=mergePrev(prev[d.id],cur[d.id],d,td,at,sw);
  endOfSession(d);
  cur[d.id]={}; delete warmDone[d.id]; delete sessionStart[d.id]; delete sessionAt[d.id];
  await Promise.all([Store.set('gt4_hist',hist),Store.set('gt4_prev',prev),Store.set('gt4_cur',cur),Store.set('gt4_warm',warmDone),

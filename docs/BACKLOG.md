@@ -276,3 +276,6 @@ below.
   against the working weight: 45s under 60%, 75s for 60–80%, and
   two-thirds of the exercise's rest (at least 90s) above that. It's capped
   at the full rest.
+- 2026-12-01: **"Last time" per lift** (from reviewing Ross's split gym/home
+  day). A save replaces the last-time sets only for the lifts it ticked;
+  each lift keeps its own place and date (`prev._ats`, `prev._dates`).
