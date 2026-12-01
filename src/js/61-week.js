@@ -60,7 +60,7 @@ function setsByGroup(from,to,live){ const g={};
  Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date<from||e.date>=to) return;
   addSets(g,k,null,Array.isArray(e.sets)&&e.sets.length?e.sets.filter(s=>s.t!=='warm').length:plannedSetsFor(k)); }));
  if(live) liveDays().forEach(id=>Object.keys(cur[id]||{}).forEach(exId=>{
-  addSets(g,hkey(exId,swaps[exId]||null),exId,(cur[id][exId]||[]).filter(x=>x&&x.done&&x.t!=='warm').length); }));
+  setGroups(cur[id][exId],exId,swaps,PLACE).forEach(G=>addSets(g,G.k,exId,G.slots.filter(x=>x.t!=='warm').length)); }));
  return g; }
 /* [{g, done, planned}] for every group the plan trains, least-covered first. */
 function weekBalance(from,to,live){ const p=plannedByGroup(), s=setsByGroup(from,to,live);

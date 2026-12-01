@@ -27,7 +27,7 @@ async function finishSave(){ const id=FIN_DAY||ACTIVE; if(!canSave(id)){ finishR
    and working sets ticked without the reps being typed. */
 function finishChecks(d){ const out=[]; let untyped=0;
  d.items.forEach(it=>{ if(it.skip) return;
-  const a=(cur[d.id]&&cur[d.id][it.ex])||[], sets=doneSets(a), k=hkey(it.ex,swaps[it.ex]||null), nm=vName(it.ex,swaps[it.ex]||null);
+  const a=(cur[d.id]&&cur[d.id][it.ex])||[], sets=doneSets(a), alt=curAlt(d.id,it.ex), k=hkey(it.ex,alt), nm=vName(it.ex,alt);
   a.forEach(x=>{ if(repsUnconfirmed(x)) untyped++; });
   const h=hist[k], last=h&&h[h.length-1];
   const sig=ss=>JSON.stringify((ss||[]).map(s=>[s.w,s.r,s.t||'']));
@@ -71,7 +71,8 @@ function mergePrev(old,c,d,td,at,sw){ old=old||{}; const P=JSON.parse(JSON.strin
  const ids=d.items.map(it=>it.ex).concat(Object.keys(cp).filter(ex=>!d.items.some(it=>it.ex===ex)));
  ids.forEach(ex=>{ const a=cp[ex]; if(!Array.isArray(a)) return;
   const did=a.some(x=>x&&x.done);
-  if(did||!Array.isArray(old[ex])){ P[ex]=a; P._keys[ex]=hkey(ex,sw[ex]||null); P._ats[ex]=at; P._dates[ex]=td; } });
+  if(did||!Array.isArray(old[ex])){ const G=did?setGroups(a,ex,sw,at):[];
+   P[ex]=a; P._keys[ex]=G.length?G[G.length-1].k:hkey(ex,sw[ex]||null); P._ats[ex]=G.length?G[G.length-1].at:at; P._dates[ex]=td; } });
  P._date=td; P._at=at; return P; }
 /* Finish a day's workout: the active day (the Finish sheet), or another day
    left unsaved (the card in 85-unsaved). Dated by its first ticked set and
@@ -84,8 +85,12 @@ async function doNewSession(dId){
   /* An exercise is recorded when a working set with a weight was ticked
      (topWithReps); its top / reps / vol come from entryFromSets, the same
      function that rebuilds an entry after a past set is edited. */
-  const a=cur[d.id]&&cur[d.id][it.ex], sets=doneSets(a), e=topWithReps(d.id,it.ex)?entryFromSets(sets):null;
-  if(e) addHistEntry(hkey(it.ex,sw[it.ex]||null),{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at}); });
+  const a=cur[d.id]&&cur[d.id][it.ex]; if(!topWithReps(d.id,it.ex)) return;
+  /* each group of sets under the exercise and place it was ticked as; a
+     group of warm-ups only (no working set) isn't an entry of its own */
+  setGroups(a,it.ex,sw,at).forEach(G=>{ const sets=doneSets(G.slots), e=entryFromSets(sets);
+   if(e&&e.top!==null) addHistEntry(G.k,{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at:G.at}); }); });
+ logSession(d,td,at,sw);
  if(cur[d.id]&&Object.keys(cur[d.id]).length) prev[d.id]=mergePrev(prev[d.id],cur[d.id],d,td,at,sw);
  endOfSession(d);
  cur[d.id]={}; delete warmDone[d.id]; delete sessionStart[d.id]; delete sessionAt[d.id];

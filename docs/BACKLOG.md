@@ -286,3 +286,9 @@ below.
   in-progress and last-time data for retired plans' days is removed at boot
   and on import. On his 1 Dec backup that's 12.1KB down to 4.7KB, including
   14 September sets that were ticked but never saved. History is untouched.
+- 2026-12-01: **One Finish for split sessions, and a session log** (Ross
+  asked): each ticked set records its exercise and place, so you can tap
+  Home partway through a workout. Started lifts keep their exercise,
+  unstarted ones switch to home kit, and Finish files each set correctly.
+  `gt4_sessions` adds one record per Finish (workout, place, length, sets),
+  shown on the calendar.

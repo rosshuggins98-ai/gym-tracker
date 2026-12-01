@@ -185,8 +185,27 @@ let legacyFound=0;
    as logged under the gym swaps. A prev from the other place (gym vs home, its
    _at) is skipped once the lift has history at this one, and that history's
    top set is used instead. */
+/* Split sessions (2026-12-01). A ticked set records what it was done as
+   and where: y.al (the swap name, '' = the planned exercise), y.k (its
+   history key) and y.at ('gym' | 'home'), stamped by stampSet() on tick and
+   cleared on untick. An exercise with a stamped ticked set keeps that
+   exercise when the place switches (curAlt), so leg press done at the gym
+   stays leg press after tapping Home, and Finish files each set under its
+   own key and place (setGroups). Sets ticked before this build carry no
+   stamp and fall back to the swap and place at Finish, as before. */
+function stampSet(y,exId,alt){ y.al=alt||''; y.k=hkey(exId,alt||null); y.at=PLACE; }
+function unstampSet(y){ delete y.al; delete y.k; delete y.at; }
+function curAlt(dId,exId){ const a=cur[dId]&&cur[dId][exId];
+ if(Array.isArray(a)){ const s=a.find(x=>x&&x.done&&typeof x.al==='string'); if(s) return s.al||null; }
+ return swaps[exId]||null; }
+/* Ticked slots grouped by where they belong: [{k, at, slots}], in tick order.
+   Unstamped slots go to the fallback key/place (sw, at) given. */
+function setGroups(a,exId,sw,at){ const g=[], by={};
+ (a||[]).forEach(x=>{ if(!x||!x.done) return; const k=x.k||hkey(exId,(sw&&sw[exId])||null), p=x.at||at, id=k+'|'+p;
+  if(!by[id]){ by[id]={k,at:p,slots:[]}; g.push(by[id]); } by[id].slots.push(x); });
+ return g; }
 function lastSrc(dId,exId){
- const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
+ const k=hkey(exId,curAlt(dId,exId)), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  const fits=od=>{ const P=prev[od]||{};
   if((P._keys?P._keys[exId]:hkey(exId,gymSwapMap()[exId]||null))!==k) return false;
   return !here.length||placeOf({at:(P._ats&&P._ats[exId])||P._at})===PLACE; };
@@ -209,7 +228,7 @@ function lastW(dId,exId,i){ const s=lastSrc(dId,exId);
    Leg Press's new warm-up row was showing 160). */
 function warmLast(dId,exId,i,f){ const s=lastSrc(dId,exId), x=s&&s.sets&&s.sets[i];
  if(x&&x.t==='warm'&&x[f]) return x[f];
- const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
+ const k=hkey(exId,curAlt(dId,exId)), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  for(const pool of [here,h]) for(let j=pool.length-1;j>=0;j--){
   const ws=(pool[j].sets||[]).filter(z=>z&&z.t==='warm');
   if(ws.length){ const z=ws[Math.min(i,ws.length-1)]; return z[f]==null?null:z[f]; } }

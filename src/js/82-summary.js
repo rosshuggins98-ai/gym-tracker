@@ -6,10 +6,12 @@ function summarise(d){
  const td=sessionDate(d.id), stale=td<today(), at=sessionPlace(d.id), sw=swapsFor(at), c=cur[d.id]||{}, p=prev[d.id]||{};
  /* An add-on: this date already has a saved session (gym earlier, two lifts
     at home now). Its set count and volume aren't held against a whole day. */
- const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td));
+ const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td)), places={};
  let setsDone=0, setsPlanned=setCount(d), vol=0, prevVol=0; const pbs=[], tops=[];
  d.items.forEach(it=>{
-  const a=c[it.ex]||[], k=hkey(it.ex,sw[it.ex]||null), nm=vName(it.ex,sw[it.ex]||null);
+  /* the exercise the sets were ticked as (split sessions), else the swap */
+  const a=c[it.ex]||[], st=a.find(x=>x&&x.done&&typeof x.al==='string'), al=st?(st.al||null):(sw[it.ex]||null), k=hkey(it.ex,al), nm=vName(it.ex,al);
+  a.forEach(x=>{ if(x&&x.done) places[x.at||at]=1; });
   a.forEach(x=>{ if(x&&x.done&&x.t!=='warm') setsDone++; });
   vol+=exVolume(a); if(Array.isArray(p[it.ex])) prevVol+=exVolume(p[it.ex]);
   const e=topWithReps(d.id,it.ex);
@@ -18,7 +20,8 @@ function summarise(d){
  });
  /* no duration for a workout saved on a later day */
  const start=stale?null:(sessionStart[d.id]||null);
- return {day:d.name+' — '+d.tag+(at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
+ const both=places.gym&&places.home;
+ return {day:d.name+' — '+d.tag+(both?' · gym, then home':at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
   mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null,addon};
 }
 function showSummary(S){

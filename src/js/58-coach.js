@@ -238,7 +238,7 @@ function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==
    session's target (75%, 85% for further rows), on the lift's own step,
    for 10 reps. Empty when there's no target or last weight to go on. */
 function warmSuggest(dId,exId,i){ const d=PLAN.days.find(x=>x.id===dId), it=d&&d.items.find(x=>x.ex===exId); if(!it) return null;
- const k=hkey(exId,swaps[exId]||null), co=coach(k,it);
+ const k=hkey(exId,curAlt(dId,exId)), co=coach(k,it);
  const tw=(co&&co.w>0)?co.w:parseFloat(lastW(dId,exId,wuOf(it))); if(!(tw>0)) return null;
  const step=incFor(k)||2.5, share=[0.55,0.75,0.85][i]||0.85, w=Math.max(step,Math.round(tw*share/step)*step);
  return {w:Math.round(w*100)/100,r:10}; }

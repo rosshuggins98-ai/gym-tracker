@@ -38,6 +38,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
  myAlts=(await Store.get('gt4_myalts'))||{};
  profile=(await Store.get('gt4_profile'))||{};
  phases=(await Store.get('gt4_phases'))||[];
+ sessions=(await Store.get('gt4_sessions'))||[];
  routines=(await Store.get('gt4_routines'))||[];
  lastAuto=(await Store.get('gt4_autobackup'))||null;
  bodyweight=(await Store.get('gt4_bodyweight'))||[];
