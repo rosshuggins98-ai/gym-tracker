@@ -55,5 +55,6 @@ document.getElementById('progBtn').innerHTML=I.chart;
   document.getElementById('storeWarn').classList.add('show');
  }
  if(!pl) await Store.set('gt4_plan',PLAN);
+ if(pruneDays()) await Promise.all([Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_warm',warmDone)]);
  render();
 })();

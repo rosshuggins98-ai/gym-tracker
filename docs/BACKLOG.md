@@ -282,3 +282,7 @@ below.
 - 2026-12-01: **Split days shown properly**: half-filled on the calendar, "Gym +
   home" with each lift marked, and an add-on's summary without the set count
   or volume comparison.
+- 2026-12-01: **Old plan data cleared** (`pruneDays()`, agreed with Ross):
+  in-progress and last-time data for retired plans' days is removed at boot
+  and on import. On his 1 Dec backup that's 12.1KB down to 4.7KB, including
+  14 September sets that were ticked but never saved. History is untouched.

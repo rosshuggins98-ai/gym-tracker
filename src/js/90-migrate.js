@@ -71,3 +71,21 @@ function dropDupeDays(h){ let n=0;
    if(gap>=0&&gap<=1&&e.top===p.top&&e.reps===p.reps&&e.vol>0&&e.vol===p.vol&&
       JSON.stringify(e.sets||null)===JSON.stringify(p.sets||null)){ a.splice(i,1); n++; } } });
  return n; }
+/* Clear out retired plans' in-progress and last-time data (2026-12-01,
+   agreed with Ross). cur and prev are keyed by day id, and the days of every
+   plan since August were still there: push/pull/legs and the first full-body
+   plan, including 14 sets ticked in September and never saved, which made
+   up 8.5KB of his 14KB of cur/prev. Kept: the plan's days, and the days of any
+   saved routine (loading one brings its days back). In the plan's own days,
+   an exercise no longer in that day loses its unticked prefill. History is
+   never touched, and "last time" falls back to it for anything cleared.
+   Runs at boot and on import; returns how many records went. */
+function pruneDays(){ const keep={}; let n=0;
+ PLAN.days.forEach(d=>{ keep[d.id]=d; });
+ (routines||[]).forEach(r=>(r.days||[]).forEach(d=>{ if(!keep[d.id]) keep[d.id]=true; }));
+ [cur,prev,warmDone].forEach(o=>{ if(!o) return; Object.keys(o).forEach(id=>{ if(!keep[id]){ delete o[id]; n++; } }); });
+ PLAN.days.forEach(d=>{ const c=cur[d.id]; if(!c) return;
+  Object.keys(c).forEach(ex=>{ const a=c[ex];
+   if(!d.items.some(it=>it.ex===ex)&&!(Array.isArray(a)&&a.some(x=>x&&x.done))){ delete c[ex]; n++; } }); });
+ return n; }
+

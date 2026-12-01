@@ -78,7 +78,10 @@ longer accepts a directory.
   a backup exported from the previous build.
 - **Migration is load-bearing.** Several older key formats are migrated on boot.
   `dropDupeDays()` (a session saved twice a day apart) runs once at boot behind
-  `gt4_dedupe1`, and on every import.
+  `gt4_dedupe1`, and on every import. `pruneDays()` (2026-12-01) runs at every
+  boot and import: it removes `cur`/`prev`/`warm` for days in neither the plan
+  nor a saved routine, and unticked `cur` prefills for lifts no longer in a plan
+  day. It never touches history.
   Never remove `MIGRATE`, `pullLegacy`, or `pullLegacyWeights` without a replacement.
   `migrate()` also recovers pre-2026-09-10 `baseId::slug` swap keys onto today's
   `hkey()` scheme (see below) — keep that in step with `hkey()` if it changes again.

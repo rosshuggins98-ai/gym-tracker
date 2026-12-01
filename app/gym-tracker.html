@@ -763,7 +763,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-01b";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-01c";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -3350,6 +3350,7 @@ async function applyImport(){ const d=window.__imp; if(!d)return;
  phases=Array.isArray(d.phases)?d.phases.filter(p=>p&&p.kind==='cut'&&p.start):[];
  notes=d.notes||{}; routines=d.routines||[]; incs=(d.incs&&typeof d.incs==='object')?d.incs:{};
  bodyweight=Array.isArray(d.bodyweight)?d.bodyweight.filter(e=>e&&e.date&&e.kg>0):[];
+ pruneDays();
  await Promise.all([Store.set('gt4_plan',PLAN),Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_bodyweight',bodyweight),
   Store.set('gt4_hist',hist),Store.set('gt4_swaps',swaps),Store.set('gt4_warm',warmDone),Store.set('gt4_custom',custom),
   Store.set('gt4_barweight',BARWEIGHT),Store.set('gt4_notes',notes),Store.set('gt4_weektarget',WEEKTARGET),
@@ -3831,6 +3832,24 @@ function dropDupeDays(h){ let n=0;
    if(gap>=0&&gap<=1&&e.top===p.top&&e.reps===p.reps&&e.vol>0&&e.vol===p.vol&&
       JSON.stringify(e.sets||null)===JSON.stringify(p.sets||null)){ a.splice(i,1); n++; } } });
  return n; }
+/* Clear out retired plans' in-progress and last-time data (2026-12-01,
+   agreed with Ross). cur and prev are keyed by day id, and the days of every
+   plan since August were still there: push/pull/legs and the first full-body
+   plan, including 14 sets ticked in September and never saved, which made
+   up 8.5KB of his 14KB of cur/prev. Kept: the plan's days, and the days of any
+   saved routine (loading one brings its days back). In the plan's own days,
+   an exercise no longer in that day loses its unticked prefill. History is
+   never touched, and "last time" falls back to it for anything cleared.
+   Runs at boot and on import; returns how many records went. */
+function pruneDays(){ const keep={}; let n=0;
+ PLAN.days.forEach(d=>{ keep[d.id]=d; });
+ (routines||[]).forEach(r=>(r.days||[]).forEach(d=>{ if(!keep[d.id]) keep[d.id]=true; }));
+ [cur,prev,warmDone].forEach(o=>{ if(!o) return; Object.keys(o).forEach(id=>{ if(!keep[id]){ delete o[id]; n++; } }); });
+ PLAN.days.forEach(d=>{ const c=cur[d.id]; if(!c) return;
+  Object.keys(c).forEach(ex=>{ const a=c[ex];
+   if(!d.items.some(it=>it.ex===ex)&&!(Array.isArray(a)&&a.some(x=>x&&x.done))){ delete c[ex]; n++; } }); });
+ return n; }
+
 /* ============ BOOT ============ */
 /* Offline shell cache -- see sw.js. Registration itself fails quietly
    wherever it can't work (file://, or a non-localhost LAN origin isn't a
@@ -3888,6 +3907,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
   document.getElementById('storeWarn').classList.add('show');
  }
  if(!pl) await Store.set('gt4_plan',PLAN);
+ if(pruneDays()) await Promise.all([Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_warm',warmDone)]);
  render();
 })();
 </script>
