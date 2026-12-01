@@ -189,10 +189,10 @@ function lastSrc(dId,exId){
  const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  const fits=od=>{ const P=prev[od]||{};
   if((P._keys?P._keys[exId]:hkey(exId,gymSwapMap()[exId]||null))!==k) return false;
-  return !here.length||placeOf({at:P._at})===PLACE; };
+  return !here.length||placeOf({at:(P._ats&&P._ats[exId])||P._at})===PLACE; };
  const p=prev[dId]&&prev[dId][exId]; if(fits(dId)&&Array.isArray(p)&&p.some(x=>x&&x.w)) return {sets:p};
  let best=null;
- Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&prev[od]._date)||'';
+ Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&((prev[od]._dates&&prev[od]._dates[exId])||prev[od]._date))||'';
   if(Array.isArray(a)&&a.some(x=>x&&x.w)&&(!best||dt>best.dt)) best={sets:a,dt}; });
  if(best) return {sets:best.sets};
  if(here.length) return {top:here[here.length-1].top};

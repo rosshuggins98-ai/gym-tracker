@@ -359,6 +359,8 @@
   font-family:inherit;font-size:11.5px;font-weight:700;padding:0}
  .cd.s{background:var(--accent);color:var(--onfill);cursor:pointer}
  .cd.s.home{background:transparent;box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+ .cd.s.both{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--accent);color:var(--text);text-shadow:0 0 3px var(--bg)}
+ .plrow .hpl.both{display:inline-flex;align-items:center;width:auto;padding:0 8px;opacity:.8;white-space:nowrap}
  .cd.td{color:var(--text);text-decoration:underline;text-underline-offset:3px}
  .cd.pick{outline:2px solid var(--text);outline-offset:1px}
  .cdet{background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 2px;font-size:12.5px;line-height:1.5}
@@ -761,7 +763,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-11-08b";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-01c";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -971,10 +973,10 @@ function lastSrc(dId,exId){
  const k=hkey(exId,swaps[exId]||null), h=hist[k]||[], here=h.filter(e=>placeOf(e)===PLACE);
  const fits=od=>{ const P=prev[od]||{};
   if((P._keys?P._keys[exId]:hkey(exId,gymSwapMap()[exId]||null))!==k) return false;
-  return !here.length||placeOf({at:P._at})===PLACE; };
+  return !here.length||placeOf({at:(P._ats&&P._ats[exId])||P._at})===PLACE; };
  const p=prev[dId]&&prev[dId][exId]; if(fits(dId)&&Array.isArray(p)&&p.some(x=>x&&x.w)) return {sets:p};
  let best=null;
- Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&prev[od]._date)||'';
+ Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&((prev[od]._dates&&prev[od]._dates[exId])||prev[od]._date))||'';
   if(Array.isArray(a)&&a.some(x=>x&&x.w)&&(!best||dt>best.dt)) best={sets:a,dt}; });
  if(best) return {sets:best.sets};
  if(here.length) return {top:here[here.length-1].top};
@@ -1492,21 +1494,26 @@ function placeBar(d){
    lifts listed are the dumbbell ones first, since their weights give a home
    session away (20.5, 22.5). */
 let placeAll=false;
+/* A day's place: 'gym', 'home', or 'both' when some lifts were at each (a
+   gym session finished off at home, 2026-12-01). */
+function dayPlace(list){ const h=list.some(x=>placeOf(x.e)==='home'), g=list.some(x=>placeOf(x.e)!=='home'); return h&&g?'both':h?'home':'gym'; }
+const PLACE_LABEL={gym:'Gym',home:'Home',both:'Gym + home'};
 function sessionsByDate(){ const by={};
  Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ (by[e.date]=by[e.date]||[]).push({k,e}); }));
- return Object.keys(by).sort().reverse().map(date=>({date,at:by[date].some(x=>placeOf(x.e)==='home')?'home':'gym',
+ return Object.keys(by).sort().reverse().map(date=>({date,at:dayPlace(by[date]),
   lifts:by[date].sort((a,b)=>(incDefault(b.k)===2)-(incDefault(a.k)===2)).map(x=>keyName(x.k)+' '+x.e.top)})); }
 function placeBlock(){ const ss=sessionsByDate(); if(!ss.length) return '';
  const show=placeAll?ss:ss.slice(0,8);
  return '<h5>Where you trained</h5>'+show.map(s=>'<div class="plrow"><span class="dt">'+shortDate(s.date)+'</span>'+
   '<span class="ls">'+(effortOf(s.date)?'<i class="eff '+effortOf(s.date)+'">'+EFFORTS[effortOf(s.date)]+'</i>':'')+s.lifts.slice(0,3).join(', ')+
    (sessNoteOf(s.date)?'<small class="pnote">'+escHTML(sessNoteOf(s.date))+'</small>':'')+'</span>'+
-  '<button class="mini hpl'+(s.at==='home'?' home':'')+'" data-date="'+s.date+'">'+PLACES[s.at]+'</button></div>').join('')+
+  (s.at==='both'?'<span class="mini hpl both">Gym + home</span>':
+   '<button class="mini hpl'+(s.at==='home'?' home':'')+'" data-date="'+s.date+'">'+PLACES[s.at]+'</button>')+'</div>').join('')+
   (ss.length>show.length?'<button class="dbtn" id="plMore">Show all '+ss.length+' sessions</button>':'')+
-  '<div class="note">Tap to switch a session between gym and home. The coach and your "last time" weights only compare sessions from the same place, so gym 22kg and home 22.5kg aren\'t read as progress.</div>'; }
+  '<div class="note">Tap to switch a session between gym and home (a day split between the two stays as it is). The coach and your "last time" weights only compare sessions from the same place, so gym 22kg and home 22.5kg aren\'t read as progress.</div>'; }
 function wirePlace(){ const box=document.getElementById('placeBox'); if(!box) return;
  const redo=()=>{ box.innerHTML=placeBlock(); wirePlace(); };
- box.querySelectorAll('.plrow .hpl').forEach(b=>b.addEventListener('click',async()=>{
+ box.querySelectorAll('.plrow button.hpl').forEach(b=>b.addEventListener('click',async()=>{
   await tagDate(b.dataset.date,b.classList.contains('home')?'gym':'home'); redo(); render(); }));
  const m=document.getElementById('plMore'); if(m) m.addEventListener('click',()=>{ placeAll=true; redo(); }); }
 /* --- Home kit: swap the plan to what the home equipment can do ----------
@@ -2412,11 +2419,13 @@ function calMonthHTML(y,m,days){
   '<div class="cgrid">'+['M','T','W','T','F','S','S'].map(x=>'<i>'+x+'</i>').join('')+cells+'</div></div>'; }
 /* What was trained on a day: each lift's best set, where, how it felt, the note. */
 function calDetail(date){ const lifts=[];
- Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date===date) lifts.push({nm:keyName(k),set:setTxt(bestSet(e)),home:placeOf(e)==='home'}); }));
+ Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date===date) lifts.push({nm:keyName(k),set:setTxt(bestSet(e)),home:placeOf(e)==='home',e}); }));
  if(!lifts.length) return '';
- const ef=effortOf(date), wd=new Date(date).toLocaleString('en-GB',{weekday:'long',timeZone:'UTC'});
- return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+(lifts.some(l=>l.home)?'Home':'Gym')+(ef?' · '+EFFORTS[ef]:'')+
-  '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+'</span>').join('<br>')+'</div>'+
+ const ef=effortOf(date), wd=new Date(date).toLocaleString('en-GB',{weekday:'long',timeZone:'UTC'}), at=dayPlace(lifts);
+ /* a split day lists the gym lifts, then the home ones, each marked */
+ if(at==='both') lifts.sort((a,b)=>a.home-b.home);
+ return '<div class="cdet"><b>'+wd+' '+shortDate(date)+'</b> · '+PLACE_LABEL[at]+(ef?' · '+EFFORTS[ef]:'')+
+  '<div>'+lifts.map(l=>escHTML(l.nm)+' <span>'+l.set+(at==='both'?' · '+(l.home?'home':'gym'):'')+'</span>').join('<br>')+'</div>'+
   (sessNoteOf(date)?'<small>'+escHTML(sessNoteOf(date))+'</small>':'')+'</div>'; }
 function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';
  const days=calDays(), ms=calMonths(calMonthsShown).reverse();
@@ -2424,7 +2433,7 @@ function calendarBlock(){ const ds=allSessionDates(); if(!ds.length) return '';
  return '<h5>Calendar</h5>'+ms.map(x=>{ const g=calMonthHTML(x.y,x.m,days);
    return calPick&&calPick.slice(0,7)===isoOf(x.y,x.m,1).slice(0,7)?g+calDetail(calPick):g; }).join('')+
   (older&&calMonthsShown<6?'<button class="dbtn" id="calMore">Show 6 months</button>':'')+
-  '<div class="note">Filled: a gym session. Ringed: at home. Tap a day to see what you trained.</div>'; }
+  '<div class="note">Filled: a gym session. Ringed: at home. Half-filled: some of each. Tap a day to see what you trained.</div>'; }
 function wireCalendar(){ const box=document.getElementById('calBox'); if(!box) return;
  const redo=()=>{ box.innerHTML=calendarBlock(); wireCalendar(); };
  box.querySelectorAll('.cd.s').forEach(b=>b.addEventListener('click',()=>{ calPick=calPick===b.dataset.date?null:b.dataset.date; redo(); }));
@@ -3341,6 +3350,7 @@ async function applyImport(){ const d=window.__imp; if(!d)return;
  phases=Array.isArray(d.phases)?d.phases.filter(p=>p&&p.kind==='cut'&&p.start):[];
  notes=d.notes||{}; routines=d.routines||[]; incs=(d.incs&&typeof d.incs==='object')?d.incs:{};
  bodyweight=Array.isArray(d.bodyweight)?d.bodyweight.filter(e=>e&&e.date&&e.kg>0):[];
+ pruneDays();
  await Promise.all([Store.set('gt4_plan',PLAN),Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_bodyweight',bodyweight),
   Store.set('gt4_hist',hist),Store.set('gt4_swaps',swaps),Store.set('gt4_warm',warmDone),Store.set('gt4_custom',custom),
   Store.set('gt4_barweight',BARWEIGHT),Store.set('gt4_notes',notes),Store.set('gt4_weektarget',WEEKTARGET),
@@ -3481,6 +3491,9 @@ function wireBodyweight(rerender){
    saved. Pure data in; showSummary() only renders it. */
 function summarise(d){
  const td=sessionDate(d.id), stale=td<today(), at=sessionPlace(d.id), sw=swapsFor(at), c=cur[d.id]||{}, p=prev[d.id]||{};
+ /* An add-on: this date already has a saved session (gym earlier, two lifts
+    at home now). Its set count and volume aren't held against a whole day. */
+ const addon=Object.keys(hist).some(k=>(hist[k]||[]).some(e=>e.date===td));
  let setsDone=0, setsPlanned=setCount(d), vol=0, prevVol=0; const pbs=[], tops=[];
  d.items.forEach(it=>{
   const a=c[it.ex]||[], k=hkey(it.ex,sw[it.ex]||null), nm=vName(it.ex,sw[it.ex]||null);
@@ -3493,16 +3506,17 @@ function summarise(d){
  /* no duration for a workout saved on a later day */
  const start=stale?null:(sessionStart[d.id]||null);
  return {day:d.name+' — '+d.tag+(at==='home'?' · at home':''),date:td,setsDone,setsPlanned,vol:Math.round(vol),prevVol:Math.round(prevVol),pbs,tops,
-  mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null};
+  mins:start?Math.max(1,Math.round((Date.now()-start)/60000)):null,addon};
 }
 function showSummary(S){
  const body=document.getElementById('sumBody'); if(!body) return;
  document.getElementById('sumTitle').textContent=S.pbs.length?'Session done — '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Session done';
- const dv=S.prevVol?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
+ const dv=S.prevVol&&!S.addon?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
  let h='<div class="note" style="margin-top:0">'+S.day+' · '+shortDate(S.date)+'</div>'+
-  '<div class="bigstat"><div class="s"><b>'+S.setsDone+'<small style="font-size:13px;color:var(--muted)">/'+S.setsPlanned+'</small></b><span>Sets</span></div>'+
+  (S.addon?'<div class="note" style="margin-top:0">Added to '+shortDate(S.date)+'\'s session: one day, one rating.</div>':'')+
+  '<div class="bigstat"><div class="s"><b>'+S.setsDone+(S.addon?'':'<small style="font-size:13px;color:var(--muted)">/'+S.setsPlanned+'</small>')+'</b><span>Sets</span></div>'+
   '<div class="s"><b>'+S.vol+'</b><span>kg moved</span></div>'+
-  '<div class="s"><b>'+(S.mins!==null?S.mins:'—')+'</b><span>Minutes</span></div></div>';
+  '<div class="s"><b>'+(S.mins!==null?S.mins:'—')+'</b><span>'+(S.mins===1?'Minute':'Minutes')+'</span></div></div>';
  if(dv!==null) h+='<div class="note">'+(dv>0?'+':'')+dv+'% volume vs last time on this day ('+S.prevVol+'kg).</div>';
  /* showSummary runs after doNewSession has written history, so a milestone
     this session reached is already there to find. */
@@ -3703,6 +3717,22 @@ function addHistEntry(k,ne){ const h=hist[k]||(hist[k]=[]), same=h.find(e=>e.dat
    same.vol=ne.vol; same.sets=ne.sets; }
   same.at=ne.at; return same; }
  let i=h.length; while(i>0&&h[i-1].date>ne.date) i--; h.splice(i,0,ne); return ne; }
+/* The day's "last time" after a save (2026-12-01). A lift with a ticked set
+   takes this session's slots; any other lift keeps what it had, so a
+   home add-on (two sets of shoulder press on Workout A) no longer wipes out
+   the gym session saved on that tab earlier. Each lift carries its own
+   history key (_keys), place (_ats) and date (_dates); _date / _at are the
+   day's latest save, read by "days done" and as the fallback for prevs
+   saved before 2026-12-01, which have no _ats / _dates. */
+function mergePrev(old,c,d,td,at,sw){ old=old||{}; const P=JSON.parse(JSON.stringify(old)), cp=JSON.parse(JSON.stringify(c));
+ const oK=old._keys||{}, oA=old._ats||{}, oD=old._dates||{};
+ P._keys=Object.assign({},oK); P._ats={}; P._dates={};
+ Object.keys(old).forEach(ex=>{ if(ex[0]==='_') return; P._ats[ex]=oA[ex]||old._at||'gym'; P._dates[ex]=oD[ex]||old._date||''; });
+ const ids=d.items.map(it=>it.ex).concat(Object.keys(cp).filter(ex=>!d.items.some(it=>it.ex===ex)));
+ ids.forEach(ex=>{ const a=cp[ex]; if(!Array.isArray(a)) return;
+  const did=a.some(x=>x&&x.done);
+  if(did||!Array.isArray(old[ex])){ P[ex]=a; P._keys[ex]=hkey(ex,sw[ex]||null); P._ats[ex]=at; P._dates[ex]=td; } });
+ P._date=td; P._at=at; return P; }
 /* Finish a day's workout: the active day (the Finish sheet), or another day
    left unsaved (the card in 85-unsaved). Dated by its first ticked set and
    filed under the swaps of the place it was trained. */
@@ -3716,12 +3746,7 @@ async function doNewSession(dId){
      function that rebuilds an entry after a past set is edited. */
   const a=cur[d.id]&&cur[d.id][it.ex], sets=doneSets(a), e=topWithReps(d.id,it.ex)?entryFromSets(sets):null;
   if(e) addHistEntry(hkey(it.ex,sw[it.ex]||null),{date:td,top:e.top,reps:e.reps,vol:e.vol,sets,at}); });
- if(cur[d.id]&&Object.keys(cur[d.id]).length){ prev[d.id]=JSON.parse(JSON.stringify(cur[d.id]));
-  /* _date is read by lastSrc() to pick the most recent day when the same
-     exercise has a prev on more than one. It sits beside the exercise ids
-     (never a valid id itself); older prev blobs have none and lose ties. */
-  prev[d.id]._date=td; prev[d.id]._at=at;
-  prev[d.id]._keys={}; d.items.forEach(it=>{ prev[d.id]._keys[it.ex]=hkey(it.ex,sw[it.ex]||null); }); }
+ if(cur[d.id]&&Object.keys(cur[d.id]).length) prev[d.id]=mergePrev(prev[d.id],cur[d.id],d,td,at,sw);
  endOfSession(d);
  cur[d.id]={}; delete warmDone[d.id]; delete sessionStart[d.id]; delete sessionAt[d.id];
  await Promise.all([Store.set('gt4_hist',hist),Store.set('gt4_prev',prev),Store.set('gt4_cur',cur),Store.set('gt4_warm',warmDone),
@@ -3807,6 +3832,24 @@ function dropDupeDays(h){ let n=0;
    if(gap>=0&&gap<=1&&e.top===p.top&&e.reps===p.reps&&e.vol>0&&e.vol===p.vol&&
       JSON.stringify(e.sets||null)===JSON.stringify(p.sets||null)){ a.splice(i,1); n++; } } });
  return n; }
+/* Clear out retired plans' in-progress and last-time data (2026-12-01,
+   agreed with Ross). cur and prev are keyed by day id, and the days of every
+   plan since August were still there: push/pull/legs and the first full-body
+   plan, including 14 sets ticked in September and never saved, which made
+   up 8.5KB of his 14KB of cur/prev. Kept: the plan's days, and the days of any
+   saved routine (loading one brings its days back). In the plan's own days,
+   an exercise no longer in that day loses its unticked prefill. History is
+   never touched, and "last time" falls back to it for anything cleared.
+   Runs at boot and on import; returns how many records went. */
+function pruneDays(){ const keep={}; let n=0;
+ PLAN.days.forEach(d=>{ keep[d.id]=d; });
+ (routines||[]).forEach(r=>(r.days||[]).forEach(d=>{ if(!keep[d.id]) keep[d.id]=true; }));
+ [cur,prev,warmDone].forEach(o=>{ if(!o) return; Object.keys(o).forEach(id=>{ if(!keep[id]){ delete o[id]; n++; } }); });
+ PLAN.days.forEach(d=>{ const c=cur[d.id]; if(!c) return;
+  Object.keys(c).forEach(ex=>{ const a=c[ex];
+   if(!d.items.some(it=>it.ex===ex)&&!(Array.isArray(a)&&a.some(x=>x&&x.done))){ delete c[ex]; n++; } }); });
+ return n; }
+
 /* ============ BOOT ============ */
 /* Offline shell cache -- see sw.js. Registration itself fails quietly
    wherever it can't work (file://, or a non-localhost LAN origin isn't a
@@ -3864,6 +3907,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
   document.getElementById('storeWarn').classList.add('show');
  }
  if(!pl) await Store.set('gt4_plan',PLAN);
+ if(pruneDays()) await Promise.all([Store.set('gt4_cur',cur),Store.set('gt4_prev',prev),Store.set('gt4_warm',warmDone)]);
  render();
 })();
 </script>

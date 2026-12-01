@@ -346,6 +346,8 @@
   font-family:inherit;font-size:11.5px;font-weight:700;padding:0}
  .cd.s{background:var(--accent);color:var(--onfill);cursor:pointer}
  .cd.s.home{background:transparent;box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+ .cd.s.both{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--accent);color:var(--text);text-shadow:0 0 3px var(--bg)}
+ .plrow .hpl.both{display:inline-flex;align-items:center;width:auto;padding:0 8px;opacity:.8;white-space:nowrap}
  .cd.td{color:var(--text);text-decoration:underline;text-underline-offset:3px}
  .cd.pick{outline:2px solid var(--text);outline-offset:1px}
  .cdet{background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 2px;font-size:12.5px;line-height:1.5}

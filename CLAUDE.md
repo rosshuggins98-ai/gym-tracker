@@ -78,7 +78,10 @@ longer accepts a directory.
   a backup exported from the previous build.
 - **Migration is load-bearing.** Several older key formats are migrated on boot.
   `dropDupeDays()` (a session saved twice a day apart) runs once at boot behind
-  `gt4_dedupe1`, and on every import.
+  `gt4_dedupe1`, and on every import. `pruneDays()` (2026-12-01) runs at every
+  boot and import: it removes `cur`/`prev`/`warm` for days in neither the plan
+  nor a saved routine, and unticked `cur` prefills for lifts no longer in a plan
+  day. It never touches history.
   Never remove `MIGRATE`, `pullLegacy`, or `pullLegacyWeights` without a replacement.
   `migrate()` also recovers pre-2026-09-10 `baseId::slug` swap keys onto today's
   `hkey()` scheme (see below) — keep that in step with `hkey()` if it changes again.
@@ -338,6 +341,11 @@ New module: pick a free number, end the file with a newline.
   Backups and the URL hash store the gym map (`gymSwapMap()`). `prev._keys`
   (stamped on finish) records the history key each slot was logged as, so a
   prefill never crosses exercises; older prevs count as logged under the gym map.
+  Since 2026-12-01, `mergePrev()` replaces only the lifts with a ticked set in
+  that save. Each lift keeps its own key, place (`_ats`) and date (`_dates`),
+  so a home add-on on a tab used at the gym earlier the same day doesn't wipe
+  the gym lifts' last time. `_date`/`_at` are the latest save, used for "days
+  done" and as the fallback for older prevs.
 - **Effort** (`59-effort`): Felt strong / Normal / Hard work / Tired or unwell
   (keys `easy`/`solid`/`hard`/`off`; relabelled 2026-10-26), kept per date in
   `efforts` (`gt4_effort`, `effort` in backups), not on history entries. Picking
@@ -388,8 +396,11 @@ New module: pick a free number, end the file with a newline.
   one exists, and compared by top weight when not -- otherwise a weight-only
   entry scores as one rep and every gain looks huge.
 - **Calendar** (`65-calendar`): Progress month grids from `allSessionDates()`,
-  newest first, three months (six on "Show 6 months"). Filled dot gym, ringed home
-  (`placeOf`); tapping a day shows its lifts, place, effort and note. Dates are UTC
+  newest first, three months (six on "Show 6 months"). Filled dot gym, ringed home,
+  half-filled for a day with lifts at both (`dayPlace()` → `'both'`, 2026-12-01; the
+  detail then marks each lift gym or home, and "Where you trained" shows a fixed
+  "Gym + home" rather than a toggle that would re-tag the whole day); tapping a
+  day shows its lifts, place, effort and note. Dates are UTC
   ISO days, like `today()` and history.
 - **Milestones** (`69-milestones`): worked out from history on every call
   (`milestones()`), never stored, so sessions from before the feature earn them
@@ -411,6 +422,8 @@ New module: pick a free number, end the file with a newline.
   alone, since the pairing is positional. Rest fires after the second half only.
 - **Session summary**: `summarise(d)` runs *before* `doNewSession` writes history,
   so its PB list compares against the previous record. Keep that ordering.
+  A save on a date that already has history is an add-on (`S.addon`): no
+  "x / planned" sets and no volume comparison against a whole day.
 - **Presets vs routines**: `PRESETS` are the three built-in plans; `routines` are the
   user's saved snapshots. `loadPreset()` snapshots the outgoing plan into routines
   first. `prev`/`cur` are keyed by day id; `lastSrc()` falls back across days and
