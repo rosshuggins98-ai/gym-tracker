@@ -27,7 +27,7 @@ function buildChart(pts,pts2){
  const last=pts.length-1, bi=pts.findIndex(p=>p.val===top);
  const nearLast=Math.abs(X(bi,pts[bi])-X(last,pts[last]))<26&&Math.abs(Y(top)-Y(pts[last].val))<14;
  pts.forEach((p,i)=>{ const x=X(i,p).toFixed(1); path+=(i?'L':'M')+x+' '+Y(p.val).toFixed(1)+' ';
-  dots+='<circle class="cx-dot '+(p.today?'today':(p.val===top?'best':''))+(p.home?' home':'')+'" cx="'+x+'" cy="'+Y(p.val).toFixed(1)+'" r="'+(p.today?r+.5:r)+'"/>';
+  dots+='<circle class="cx-dot '+(p.today?'today':(p.val===top?'best':''))+(p.home?' home':'')+(p.test?' test':'')+'" cx="'+x+'" cy="'+Y(p.val).toFixed(1)+'" r="'+(p.today?r+.5:r)+'"/>';
   if(i===last||(i===bi&&!nearLast))lbls+='<text class="cx-lbl" x="'+x+'" y="'+(Y(p.val)-9).toFixed(1)+'" text-anchor="middle">'+chartNum(p.val)+'</text>'; });
  let path2='';
  if(pts2&&pts2.length>1) pts2.forEach((p,i)=>{ path2+=(i?'L':'M')+X(i,p).toFixed(1)+' '+Y(p.val).toFixed(1)+' '; });
@@ -76,7 +76,7 @@ function chartVal(e,metric){
  return typeof e.top==='number'&&!isNaN(e.top)?e.top:null; }
 /* [{date, label, val, home}] for one metric over a span. */
 function chartSeries(k,metric,span){
- return chartEntries(k,span).map(e=>({date:e.date,label:shortDate(e.date),val:chartVal(e,metric),home:placeOf(e)==='home'}))
+ return chartEntries(k,span).map(e=>({date:e.date,label:shortDate(e.date),val:chartVal(e,metric),home:placeOf(e)==='home',test:(e.sets||[]).some(isMaxSet)}))
   .filter(p=>p.val!==null); }
 /* Today's unfinished session as an entry, the shape chartVal() reads. */
 function chartLiveEntry(dId,exId){ const t=dId?topWithReps(dId,exId):null; if(!t) return null;
@@ -123,7 +123,7 @@ function openChart(exId,dId){
   const chart=pts.length?buildChart(pts):
    '<div class="note">'+(inSpan.length?'None of the sessions in this range can show '+M.lbl.toLowerCase()+' (see below).':
     'Nothing logged in the last '+sp.lbl.toLowerCase()+'. Pick a longer range to see this lift.')+'</div>';
-  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
+  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+testLine(k)+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
    '<div class="stats"><div class="stat"><b>'+(best!==null?chartNum(best):'—')+'</b><span>'+bestLbl+'</span></div>'+
    '<div class="stat"><b>'+(last?chartNum(last.val):'—')+'</b><span>'+(last&&last.today?'Today':'Latest')+' '+M.unit+'</span></div>'+
    '<div class="stat"><b>'+(chg!==null?(chg>0?'+':chg<0?'−':'±')+chartNum(Math.abs(chg)):'—')+'</b><span>Change '+M.unit+'</span></div></div>'+
@@ -231,6 +231,6 @@ function cutBands(byDate,t0,t1,xAt,pt,ih){ if(!byDate||t1<=t0||!phases.length) r
  let h=''; phases.forEach(p=>{ if(p.kind!=='cut') return;
   const a=Math.max(t0,Date.parse(p.start)), b=Math.min(t1,Date.parse(p.stopped||today()));
   if(b<a) return; const x0=xAt((a-t0)/(t1-t0)), x1=Math.max(x0+3,xAt((b-t0)/(t1-t0)));
-  h+='<rect class="cx-cut" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
-   (x1-x0>22?'<text class="cx-cutl" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
+  h+='<rect class="cx-cut" style="fill:var(--accent);fill-opacity:.13;stroke:none" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
+   (x1-x0>22?'<text class="cx-cutl" style="fill:var(--muted);font-size:9px;font-weight:700" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
  return h; }

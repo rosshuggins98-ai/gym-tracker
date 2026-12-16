@@ -84,12 +84,14 @@ function card(it,d,idx){
     stacks), so + lands on a weight that exists. Bodyweight work (jump 0)
     still steps 2.5 for assisted or loaded variants. */
  const stepW=incFor(k0)||2.5, wu=wuOf(it), rng=rangeLabel(it);
- for(let ri=0;ri<wu+reps.length;ri++){ const isW=ri<wu, i=ri-wu, tg=isW?null:reps[i];
-  const x=slot(d.id,exId,ri,isW?'warm':undefined), tt=isW?'':(tg===null||tg==='max')?'max':tg;
-  const lw=isW?warmLast(d.id,exId,ri,'w'):lastW(d.id,exId,ri), lt=lw!==null?'last <b>'+lw+'</b>':'';
+ const nW=wu+reps.length, mx=maxRows(it);
+ for(let ri=0;ri<nW+mx;ri++){ const isW=ri<wu, isM=ri>=nW, i=ri-wu, tg=isW||isM?null:reps[i];
+  const x=slot(d.id,exId,ri,isW?'warm':isM?'max':undefined), tt=isW?'':isM?'1–3':(tg===null||tg==='max')?'max':tg;
+  const tw=isM?lastTestW(k0):null;
+  const lw=isW?warmLast(d.id,exId,ri,'w'):isM?tw:lastW(d.id,exId,ri), lt=lw!==null?(isM?'last test ':'last ')+'<b>'+lw+'</b>':'';
   const typLbl=isW?'warm-up':typeLabel(x.t);
-  const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(repsUnconfirmed(x)?' unconf':'');
-  row.innerHTML='<div class="idx"><b>'+(isW?'W':(i+1))+'</b>'+(isW?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
+  const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(x.t==='max'?' maxt':'')+(repsUnconfirmed(x)?' unconf':'');
+  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+(isW||isM?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
    (typLbl?'<small class="typ '+(isW?'warm':x.t)+'">'+typLbl+'</small>':'')+'</div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="w" data-d="-'+stepW+'">&minus;</button>'+
@@ -124,11 +126,12 @@ function card(it,d,idx){
     /* the sets after this one take its weight (carryWeight), on screen too */
     const wIs=s.querySelectorAll('.set [data-k="w"]');
     carryWeight(d.id,exId,ri,wu+reps.length).forEach(j=>{ if(wIs[j]) wIs[j].value=cur[d.id][exId][j].w; }); }
-   if(y.done&&!y.r&&tt&&tt!=='max'){ y.r=String(tt); rI.value=tt; }
+   if(y.done&&!y.r&&tt&&tt!=='max'&&!isM){ y.r=String(tt); rI.value=tt; }
    row.classList.toggle('unconf',repsUnconfirmed(y)); row.querySelectorAll('.last')[1].textContent=repsUnconfirmed(y)?'not typed':'';
    if(y.done){ const full=restAfter(d,idx), a=cur[d.id][exId], wm=full&&isWarmSlot(it,a,ri), nd=wm?null:setNudge(it,a,ri);
     const sec=wm?warmRest(it,a,ri,full):full;
-    if(sec){ restStart(sec+(nd?nd.extra:0)); if(nd||wm) document.getElementById('restL').textContent=wm?'Warm-up rest':nd.msg; }
+    const mt=!wm&&y.t==='max', sec2=mt?Math.max(sec||0,MAX_REST):sec;   /* 47-maxtest */
+    if(sec2){ restStart(sec2+(nd?nd.extra:0)); if(nd||wm||mt) document.getElementById('restL').textContent=wm?'Warm-up rest':mt?'Max test rest':nd.msg; }
     else restCue(vName(partner.ex,curAlt(d.id,partner.ex))); }
    pills(c,it,d);
    if(y.done&&pbCheck(d.id,exId,k0)) celebratePB();
@@ -147,11 +150,17 @@ function card(it,d,idx){
  const cut=activeCut(), cutRm=cut&&it.cutAdd>0&&!cutLastTouched(d.id,it);
  f.innerHTML='<button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button><button class="ads">+ Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
+  (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
   '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
   (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):
    (anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>');
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
- if(ads) ads.addEventListener('click',()=>{ if(cut){ if(cutAddSet(it)) render(); } else { addSet(it); render(); } });
+ if(ads) ads.addEventListener('click',()=>{ const n0=repsFor(it).length;
+  if(cut){ if(!cutAddSet(it)) return; } else addSet(it);
+  shiftMaxSlots(d.id,it,n0,repsFor(it).length); render(); });
+ const am=f.querySelector('.adm'), rm=f.querySelector('.rmm');
+ if(am) am.addEventListener('click',()=>{ if(addMaxRow(it)) render(); });
+ if(rm) rm.addEventListener('click',()=>{ if(removeMaxRow(it,d.id)) render(); });
  if(rms) rms.addEventListener('click',()=>{ if(cut?cutRemoveSet(it,d.id):removeSet(it,d.id)) render(); });
  const aw=f.querySelector('.adw'), rw=f.querySelector('.rmw');
  if(aw) aw.addEventListener('click',()=>{ if(addWarmup(d,it)) render(); });

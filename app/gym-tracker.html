@@ -431,6 +431,20 @@
  .cutedit input#cutWeeks{width:72px}
  .chartwrap svg .cx-cut{fill:var(--accent);fill-opacity:.13;stroke:none} .cx-cutl{fill:var(--muted);font-size:9px;font-weight:700}
  .cdet small.csess{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin:4px 0 6px;line-height:1.5}
+ /* 47-maxtest */
+ .set.maxt .idx b{color:var(--accent)}
+ .idx small.typ.max{color:var(--accent)}
+ .chartwrap svg .cx-dot.test{fill:var(--card);stroke:var(--accent);stroke-width:2.5}
+ .ptests{border:1px solid var(--accent);border-radius:14px;padding:12px 12px 10px;margin:14px 0}
+ .ptests h5{margin-top:0}
+ .ptrow{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+ .ptrow input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+ .ptrow b{font-weight:800;white-space:nowrap}
+ .ptrow small{grid-column:2/4;color:var(--muted);font-size:11.5px}
+ .ptbtns{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+ .ptbtns .dbtn{flex:1;margin:0}
+ .ptbtns .mini{width:auto;padding:0 12px;font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -763,7 +777,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-01d";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-16a";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -865,8 +879,8 @@ function lastSetUsed(dId,exId,n){ const a=cur[dId]&&cur[dId][exId]; const x=a&&a
 function removeSet(it,dId){ if(it.sets<=1) return false;
  const wu=wuOf(it);
  if(lastSetUsed(dId,it.ex,wu+it.sets)) return false;
- const r=planReps(it); r.pop(); it.reps=r; it.sets=r.length;
- const a=cur[dId]&&cur[dId][it.ex]; if(a) a.length=Math.min(a.length,wu+r.length);
+ const n0=repsFor(it).length, r=planReps(it); r.pop(); it.reps=r; it.sets=r.length;
+ const a=cur[dId]&&cur[dId][it.ex]; if(a){ if(maxRows(it)) shiftMaxSlots(dId,it,n0,repsFor(it).length); else a.length=Math.min(a.length,wu+r.length); }
  savePlan(); return true; }
 function addWarmup(d,it){ const wu=wuOf(it); if(wu>=WU_MAX) return false;
  const a=cur[d.id]&&cur[d.id][it.ex];
@@ -889,6 +903,7 @@ function slot(dId,exId,i,t){ if(!cur[dId])cur[dId]={}; if(!cur[dId][exId])cur[dI
   if(warm&&lw===null){ const s=warmSuggest(dId,exId,i); if(s){ lw=s.w; lr=s.r; } }   /* 58-coach */
   cur[dId][exId][i]={w:lw!==null?String(lw):'',r:lr!==null?String(lr):'',done:false};
   if(t==='warm') cur[dId][exId][i].t='warm';
+  if(t==='max') cur[dId][exId][i]=maxSlot(dId,exId,hkey(exId,curAlt(dId,exId)));   /* 47-maxtest */
  }
  return cur[dId][exId][i]; }
 /* Once a working set is ticked, the sets after it take its weight, so a
@@ -902,8 +917,8 @@ function slot(dId,exId,i,t){ if(!cur[dId])cur[dId]={}; if(!cur[dId][exId])cur[dI
    Returns the row indexes that changed. */
 const WARM_SHARE=0.8;
 function carryWeight(dId,exId,ri,n){ const a=(cur[dId]&&cur[dId][exId])||[], x=a[ri], out=[];
- if(!x||!x.done||x.t==='warm'||x.t==='drop'||String(x.w==null?'':x.w).trim()==='') return out;
- const end=Math.min(a.length,n==null?a.length:n), open=y=>y&&!y.done&&!y.wt&&y.t!=='warm'&&y.t!=='drop';
+ if(!x||!x.done||x.t==='warm'||x.t==='drop'||x.t==='max'||String(x.w==null?'':x.w).trim()==='') return out;
+ const end=Math.min(a.length,n==null?a.length:n), open=y=>y&&!y.done&&!y.wt&&y.t!=='warm'&&y.t!=='drop'&&y.t!=='max';
  const ref=a.slice(ri+1,end).find(y=>open(y)&&parseFloat(y.w)>0);
  if(ref&&parseFloat(x.w)<WARM_SHARE*parseFloat(ref.w)) return out;
  for(let j=ri+1;j<end;j++){ const y=a[j];
@@ -923,8 +938,8 @@ function refreshPrefills(){ Object.keys(cur).forEach(dId=>{ const c=cur[dId]||{}
 function repsUnconfirmed(x){ return !!(x&&x.done&&x.t!=='warm'&&!x.rt); }
 /* Set type cycle, tapped via the set-number badge: work (default/undefined) ->
    warm-up -> failure/AMRAP -> drop -> back to work. */
-function nextSetType(t){ return t==='drop'?undefined:t==='amrap'?'drop':t==='warm'?'amrap':'warm'; }
-function typeLabel(t){ return t==='warm'?'warm-up':t==='amrap'?'failure':t==='drop'?'drop set':''; }
+function nextSetType(t){ return t==='max'?undefined:t==='drop'?'max':t==='amrap'?'drop':t==='warm'?'amrap':'warm'; }
+function typeLabel(t){ return t==='warm'?'warm-up':t==='amrap'?'failure':t==='drop'?'drop set':t==='max'?'max test':''; }
 let custom={};       /* user-created exercises, merged into LIB at boot */
 function cleanName(t){ return String(t||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,40); }
 function newExId(name){
@@ -998,12 +1013,13 @@ function lastSrc(dId,exId){
  Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&((prev[od]._dates&&prev[od]._dates[exId])||prev[od]._date))||'';
   if(Array.isArray(a)&&a.some(x=>x&&x.w)&&(!best||dt>best.dt)) best={sets:a,dt}; });
  if(best) return {sets:best.sets};
- if(here.length) return {top:here[here.length-1].top};
- if(h.length) return {top:h[h.length-1].top};
+ /* from history, a max test's weight is never a working set's hint (47-maxtest) */
+ const hc=coachHist(here.length?here:h);
+ if(hc.length) return {top:hc[hc.length-1].top};
  return null;
 }
 function lastW(dId,exId,i){ const s=lastSrc(dId,exId);
- if(s&&s.sets) return (s.sets[i]&&s.sets[i].w)?s.sets[i].w:null;
+ if(s&&s.sets) return (s.sets[i]&&s.sets[i].w&&s.sets[i].t!=='max')?s.sets[i].w:null;
  if(s&&s.top!==undefined) return s.top;
  const L=legacyLast[exId]; return (L&&L[i])?L[i]:null; }
 /* A warm-up row's prefill: the same row last time if that was a warm-up
@@ -1174,7 +1190,7 @@ function cutLastTouched(dId,it){ const a=cur[dId]&&cur[dId][it.ex], x=a&&a[wuOf(
 function cutRemoveSet(it,dId){ if(!activeCut()||!(it.cutAdd>0)) return false;
  const wu=wuOf(it), n=setsOf(it); if(cutLastTouched(dId,it)) return false;
  it.cutAdd--; if(!it.cutAdd) delete it.cutAdd;
- const a=cur[dId]&&cur[dId][it.ex]; if(a) a.length=Math.min(a.length,wu+n-1);
+ const a=cur[dId]&&cur[dId][it.ex]; if(a){ if(maxRows(it)) shiftMaxSlots(dId,it,n,n-1); else a.length=Math.min(a.length,wu+n-1); }
  savePlan(); return true; }
 async function startCut(start,weeks){ const td=today();
  const s=/^\d{4}-\d{2}-\d{2}$/.test(String(start||''))&&start<=td?start:td, w=Math.max(1,Math.min(26,parseInt(weeks,10)||CUT_WEEKS));
@@ -1214,6 +1230,84 @@ function cutEditBlock(){ const p=activeCut(), box=document.createElement('div');
    await startCut(box.querySelector('#cutStart').value,box.querySelector('#cutWeeks').value); drawEdit(); });
  }
  return box; }
+/* ============ MAX TESTS ============
+   Ross tests a 1-2 rep max now and then (2026-12-16). A lat pulldown single
+   at 90kg became "last session", and the coach then asked for 90kg × 3 when
+   his working sets were 75kg × 7-10. A max test is now its own set type,
+   t:'max':
+     - Logged in a MAX row from "+ Max test" (it.maxAdd, today-only like
+       cutAdd, cleared by endOfSession/cleanDays), or by tapping a set's
+       number to cycle its type. The row prefills the last tested weight.
+     - The coach never sees it: coach(), sinceJump() and stalled() judge
+       history through coachHist(), which takes max sets out and drops a
+       session that was only a test. Carry-forward, start-at-target, the
+       rest-bar notes and the weekly set counts skip it too. Rest after a
+       max set is at least MAX_REST.
+     - Records and strength views keep it. entryFromSets counts it like any
+       non-warm set, so a tested max is a weight PB, shows on the charts as
+       its own marker, and feeds the strength check's bench level.
+   Past tests logged as normal sets are found by pastTests() and marked from
+   a card on Progress, once Ross has confirmed them. */
+const MAX_REST=180;
+function isMaxSet(s){ return !!(s&&s.t==='max'); }
+/* An entry as the coach should see it: without max sets, its top/reps/vol
+   worked out again; null when nothing but warm-ups and tests is left. */
+function noTests(e){ if(!e||!Array.isArray(e.sets)||!e.sets.some(isMaxSet)) return e;
+ const sets=e.sets.filter(s=>!isMaxSet(s)), x=entryFromSets(sets); if(!x) return null;
+ return Object.assign({},e,{sets,top:x.top,reps:x.reps,vol:x.vol}); }
+function coachHist(h){ return (h||[]).map(noTests).filter(Boolean); }
+/* Every tested max for a history key, oldest first: {date, w, r, e1}. */
+function testsOf(k){ const out=[];
+ (hist[k]||[]).forEach(e=>(e.sets||[]).forEach(s=>{ if(isMaxSet(s)&&s.w>0) out.push({date:e.date,w:s.w,r:s.r||1,e1:Math.round(e1RM(s.w,s.r||1)*10)/10}); }));
+ return out; }
+function bestTest(k){ return testsOf(k).reduce((b,t)=>!b||t.e1>b.e1?t:b,null); }
+function lastTestW(k){ const t=testsOf(k); return t.length?t[t.length-1].w:null; }
+
+/* "+ Max test" rows sit after the working sets. */
+function maxRows(it){ return it.maxAdd>0?it.maxAdd:0; }
+function addMaxRow(it){ if(maxRows(it)>=3) return false; it.maxAdd=maxRows(it)+1; savePlan(); return true; }
+function removeMaxRow(it,dId){ const n=maxRows(it); if(!n) return false;
+ const a=cur[dId]&&cur[dId][it.ex], i=wuOf(it)+repsFor(it).length+n-1, x=a&&a[i];
+ if(x&&(x.done||x.wt||x.rt)) return false;
+ it.maxAdd=n-1; if(!it.maxAdd) delete it.maxAdd; if(a&&a.length>i) a.splice(i,1); savePlan(); return true; }
+/* Keep max slots after the working sets when the number of working sets
+   changes: called with the count before and after. */
+function shiftMaxSlots(dId,it,before,after){ const a=cur[dId]&&cur[dId][it.ex]; if(!a||!maxRows(it)||before===after) return;
+ const wu=wuOf(it), tail=a.slice(wu+before).filter(isMaxSet); a.length=Math.min(a.length,wu+Math.min(before,after));
+ while(a.length<wu+after) a.push(null); tail.forEach(x=>a.push(x)); }
+/* The prefill of a new MAX row: the last tested weight, reps left blank. */
+function maxSlot(dId,exId,k){ const w=lastTestW(k); return {w:w!==null?String(w):'',r:'',done:false,t:'max'}; }
+
+/* Sets in history that look like tests logged as normal sets: 1-3 reps, at
+   least 10% heavier than the heaviest set of 5+ reps that day, or, on a day
+   with no such set (a test-only visit), than the latest one before it. For
+   Ross to confirm on Progress; nothing is changed until he does. */
+function pastTests(){ const out=[];
+ const work5=e=>(Array.isArray(e.sets)?e.sets:[]).filter(s=>s&&s.t!=='warm'&&!isMaxSet(s)&&(s.r||0)>=5).reduce((m,s)=>Math.max(m,+s.w||0),0);
+ Object.keys(hist).forEach(k=>(hist[k]||[]).forEach((e,ei,h)=>{ if(!Array.isArray(e.sets)) return;
+  let base=work5(e); for(let j=ei-1;!base&&j>=0;j--) base=work5(h[j]);
+  if(!base) return;
+  e.sets.forEach((s,si)=>{ if(s&&s.t!=='warm'&&!isMaxSet(s)&&s.r>=1&&s.r<=3&&s.w>=base*1.1) out.push({k,ei,si,date:e.date,w:s.w,r:s.r,base}); }); }));
+ return out.sort((a,b)=>a.date<b.date?1:-1); }
+async function markTests(list){ let n=0;
+ list.forEach(c=>{ const e=hist[c.k]&&hist[c.k][c.ei], s=e&&e.sets&&e.sets[c.si]; if(!s||s.w!==c.w||s.r!==c.r) return;
+  s.t='max'; const x=entryFromSets(e.sets); if(x){ e.top=x.top; e.reps=x.reps; e.vol=x.vol; } n++; });
+ if(n) await Store.set('gt4_hist',hist); return n; }
+let testsSeen=null;   /* gt4_testsseen: candidates count when hidden (UI state) */
+function pastTestsCard(){ const P=pastTests(); if(!P.length||testsSeen===P.length) return '';
+ return '<div class="ptests" id="ptests"><h5>Max tests in your history?</h5>'+
+  '<div class="note">These sets are 1–3 reps and much heavier than your working sets that day. Mark them as max tests so the coach stops using them for your next weights. They still count as records.</div>'+
+  P.map((c,i)=>'<label class="ptrow"><input type="checkbox" data-i="'+i+'" checked><span>'+escHTML(keyName(c.k))+'</span><b>'+c.w+'kg × '+c.r+'</b><small>'+shortDate(c.date)+' · sets of 5+ at '+c.base+'kg</small></label>').join('')+
+  '<div class="ptbtns"><button class="dbtn" id="ptMark">Mark ticked as max tests</button><button class="mini" id="ptHide">Not tests</button></div></div>'; }
+function wirePastTests(rerender){ const box=document.getElementById('ptests'); if(!box) return; const P=pastTests();
+ box.querySelector('#ptMark').addEventListener('click',async()=>{
+  const pick=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked).map(x=>P[+x.dataset.i]);
+  await markTests(pick); testsSeen=pastTests().length||null; await Store.set('gt4_testsseen',testsSeen); render(); rerender(); });
+ box.querySelector('#ptHide').addEventListener('click',async()=>{ testsSeen=P.length; await Store.set('gt4_testsseen',testsSeen); rerender(); }); }
+/* The chart page's line: best test and the last few. */
+function testLine(k){ const T=testsOf(k); if(!T.length) return ''; const b=bestTest(k);
+ return '<div class="ck-line">Tested max: <b>'+b.w+'kg × '+b.r+'</b>'+(b.r>1?' (about '+Math.round(b.e1)+'kg for 1)':'')+' · '+shortDate(b.date)+
+  (T.length>1?'<br><small>'+T.slice(-4).reverse().map(t=>t.w+'×'+t.r+' '+shortDate(t.date)).join(' · ')+'</small>':'')+'</div>'; }
 /* ============ RENDER ============ */
 function applyAccent(){ const d=day(ACTIVE);
  document.documentElement.style.setProperty('--accent','var('+d.av+')');
@@ -1300,12 +1394,14 @@ function card(it,d,idx){
     stacks), so + lands on a weight that exists. Bodyweight work (jump 0)
     still steps 2.5 for assisted or loaded variants. */
  const stepW=incFor(k0)||2.5, wu=wuOf(it), rng=rangeLabel(it);
- for(let ri=0;ri<wu+reps.length;ri++){ const isW=ri<wu, i=ri-wu, tg=isW?null:reps[i];
-  const x=slot(d.id,exId,ri,isW?'warm':undefined), tt=isW?'':(tg===null||tg==='max')?'max':tg;
-  const lw=isW?warmLast(d.id,exId,ri,'w'):lastW(d.id,exId,ri), lt=lw!==null?'last <b>'+lw+'</b>':'';
+ const nW=wu+reps.length, mx=maxRows(it);
+ for(let ri=0;ri<nW+mx;ri++){ const isW=ri<wu, isM=ri>=nW, i=ri-wu, tg=isW||isM?null:reps[i];
+  const x=slot(d.id,exId,ri,isW?'warm':isM?'max':undefined), tt=isW?'':isM?'1–3':(tg===null||tg==='max')?'max':tg;
+  const tw=isM?lastTestW(k0):null;
+  const lw=isW?warmLast(d.id,exId,ri,'w'):isM?tw:lastW(d.id,exId,ri), lt=lw!==null?(isM?'last test ':'last ')+'<b>'+lw+'</b>':'';
   const typLbl=isW?'warm-up':typeLabel(x.t);
-  const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(repsUnconfirmed(x)?' unconf':'');
-  row.innerHTML='<div class="idx"><b>'+(isW?'W':(i+1))+'</b>'+(isW?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
+  const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(x.t==='max'?' maxt':'')+(repsUnconfirmed(x)?' unconf':'');
+  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+(isW||isM?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
    (typLbl?'<small class="typ '+(isW?'warm':x.t)+'">'+typLbl+'</small>':'')+'</div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="w" data-d="-'+stepW+'">&minus;</button>'+
@@ -1340,11 +1436,12 @@ function card(it,d,idx){
     /* the sets after this one take its weight (carryWeight), on screen too */
     const wIs=s.querySelectorAll('.set [data-k="w"]');
     carryWeight(d.id,exId,ri,wu+reps.length).forEach(j=>{ if(wIs[j]) wIs[j].value=cur[d.id][exId][j].w; }); }
-   if(y.done&&!y.r&&tt&&tt!=='max'){ y.r=String(tt); rI.value=tt; }
+   if(y.done&&!y.r&&tt&&tt!=='max'&&!isM){ y.r=String(tt); rI.value=tt; }
    row.classList.toggle('unconf',repsUnconfirmed(y)); row.querySelectorAll('.last')[1].textContent=repsUnconfirmed(y)?'not typed':'';
    if(y.done){ const full=restAfter(d,idx), a=cur[d.id][exId], wm=full&&isWarmSlot(it,a,ri), nd=wm?null:setNudge(it,a,ri);
     const sec=wm?warmRest(it,a,ri,full):full;
-    if(sec){ restStart(sec+(nd?nd.extra:0)); if(nd||wm) document.getElementById('restL').textContent=wm?'Warm-up rest':nd.msg; }
+    const mt=!wm&&y.t==='max', sec2=mt?Math.max(sec||0,MAX_REST):sec;   /* 47-maxtest */
+    if(sec2){ restStart(sec2+(nd?nd.extra:0)); if(nd||wm||mt) document.getElementById('restL').textContent=wm?'Warm-up rest':mt?'Max test rest':nd.msg; }
     else restCue(vName(partner.ex,curAlt(d.id,partner.ex))); }
    pills(c,it,d);
    if(y.done&&pbCheck(d.id,exId,k0)) celebratePB();
@@ -1363,11 +1460,17 @@ function card(it,d,idx){
  const cut=activeCut(), cutRm=cut&&it.cutAdd>0&&!cutLastTouched(d.id,it);
  f.innerHTML='<button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button><button class="ads">+ Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
+  (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
   '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
   (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):
    (anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>');
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
- if(ads) ads.addEventListener('click',()=>{ if(cut){ if(cutAddSet(it)) render(); } else { addSet(it); render(); } });
+ if(ads) ads.addEventListener('click',()=>{ const n0=repsFor(it).length;
+  if(cut){ if(!cutAddSet(it)) return; } else addSet(it);
+  shiftMaxSlots(d.id,it,n0,repsFor(it).length); render(); });
+ const am=f.querySelector('.adm'), rm=f.querySelector('.rmm');
+ if(am) am.addEventListener('click',()=>{ if(addMaxRow(it)) render(); });
+ if(rm) rm.addEventListener('click',()=>{ if(removeMaxRow(it,d.id)) render(); });
  if(rms) rms.addEventListener('click',()=>{ if(cut?cutRemoveSet(it,d.id):removeSet(it,d.id)) render(); });
  const aw=f.querySelector('.adw'), rw=f.querySelector('.rmw');
  if(aw) aw.addEventListener('click',()=>{ if(addWarmup(d,it)) render(); });
@@ -1622,7 +1725,7 @@ function entryScore(e){ let m=0;
 /* No session in the last three beat the best before them. Needs four. Not a
    stall while the weight is climbing back by at least a jump across those
    three -- that's a reset already under way (lat pulldown: 55 -> 40, 45, 50). */
-function stalled(k,hh){ const h=hh||hist[k]||[]; if(h.length<4) return false;
+function stalled(k,hh){ const h=coachHist(hh||hist[k]); if(h.length<4) return false;
  const win=h.slice(-3), inc=incFor(k);
  if(inc>0&&win[2].top-win[0].top>=inc) return false;
  const sc=h.map(entryScore);
@@ -1666,7 +1769,7 @@ function firstAtTop(e){ const J=judged(e);
 /* Sessions rated an off day (59-effort) are left out too, unless that
    leaves nothing. */
 function coach(k,it){
- const raw=hist[k]||[]; if(!raw.length) return null;
+ const raw=coachHist(hist[k]); if(!raw.length) return null;   /* max tests out (47-maxtest) */
  const on=raw.filter(e=>!offDay(e)), all=on.length?on:raw;
  const here=all.filter(e=>placeOf(e)===PLACE), c=coachOn(k,it,here.length?here:all);
  if(!c) return c;
@@ -1765,14 +1868,14 @@ function applyTargets(d){ if(ticked(d.id)) return 0; let n=0;
   const co=coach(hkey(it.ex,swaps[it.ex]||null),it); if(!co||co.w==null||isNaN(+co.w)) return;
   const wu=wuOf(it), w=String(co.w);
   repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i);
-   if(y.done||y.wt||y.t==='warm'||y.t==='drop'||y.w===w) return; y.w=w; n++; }); });
+   if(y.done||y.wt||y.t==='warm'||y.t==='drop'||y.t==='max'||y.w===w) return; y.w=w; n++; }); });
  return n; }
 /* Progress since the last jump (2026-10-26): after a weight goes up the
    top-weight chart goes flat while the reps climb. The sessions in a row at
    the current working weight (this place's entries, like the coach), first
    against latest: the first set's reps and the total reps at that weight.
    Null until there are two sessions there. */
-function sinceJump(k){ const raw=hist[k]||[], here=raw.filter(e=>placeOf(e)===PLACE), h=here.length?here:raw;
+function sinceJump(k){ const raw=coachHist(hist[k]), here=raw.filter(e=>placeOf(e)===PLACE), h=here.length?here:raw;
  const at=e=>{ const J=judged(e), ws=J?J.sets:workSets(e); if(!ws.length) return null;
   const top=J?J.top:Math.max.apply(null,ws.map(s=>s.w)), t=ws.filter(s=>s.w===top);
   return {top,first:t[0].r||0,total:t.reduce((n,s)=>n+(s.r||0),0)}; };
@@ -1800,15 +1903,15 @@ function sinceJumpTxt(k){ const s=sinceJump(k); if(!s) return '';
 const WARM_REST={light:45,mid:75,heavyShare:2/3,heavyMin:90};
 function isWarmSlot(it,a,ri){ const x=a&&a[ri]; return ri<wuOf(it)||!!(x&&x.t==='warm'); }
 function warmRest(it,a,ri,full){ const x=a&&a[ri], w=parseFloat(x&&x.w);
- let work=0; for(let j=wuOf(it);a&&j<a.length;j++){ const y=a[j]; if(y&&y.t!=='warm'&&parseFloat(y.w)>0){ work=parseFloat(y.w); break; } }
+ let work=0; for(let j=wuOf(it);a&&j<a.length;j++){ const y=a[j]; if(y&&y.t!=='warm'&&y.t!=='max'&&parseFloat(y.w)>0){ work=parseFloat(y.w); break; } }
  let sec=WARM_REST.mid;
  if(w>0&&work>0){ const sh=w/work;
   sec=sh<0.6?WARM_REST.light:sh<=0.8?WARM_REST.mid:Math.max(WARM_REST.heavyMin,Math.round(full*WARM_REST.heavyShare/5)*5); }
  return Math.min(full,sec); }
-function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==='warm'||ri<wu) return null;
+function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==='warm'||x.t==='max'||ri<wu) return null;
  const r=parseInt(x.r,10); if(isNaN(r)) return null; const hi=topRep(it);
  if(ri===wu&&hi&&r>=hi+2) return {extra:0,msg:'Save some for sets 2 and 3'};
- for(let j=ri-1;j>=wu;j--){ const p=a[j]; if(!p||!p.done||p.t==='warm') continue;
+ for(let j=ri-1;j>=wu;j--){ const p=a[j]; if(!p||!p.done||p.t==='warm'||p.t==='max') continue;
   const pr=parseInt(p.r,10); if(!isNaN(pr)&&pr-r>=3) return {extra:30,msg:'Reps dropped: 30s more rest'}; break; }
  return null; }
 /* A warm-up row with no past warm-up (2026-10-26): about 55% of this
@@ -1820,7 +1923,7 @@ function warmSuggest(dId,exId,i){ const d=PLAN.days.find(x=>x.id===dId), it=d&&d
  const step=incFor(k)||2.5, share=[0.55,0.75,0.85][i]||0.85, w=Math.max(step,Math.round(tw*share/step)*step);
  return {w:Math.round(w*100)/100,r:10}; }
 function applyCoach(d,it,w){ const wu=wuOf(it);
- repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i); if(!y.done&&y.t!=='warm') y.w=String(w); });
+ repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i); if(!y.done&&y.t!=='warm'&&y.t!=='max') y.w=String(w); });
  queueSave(); flush(); render(); }
 
 /* Rep records: the heaviest weight lifted for at least N reps, from every
@@ -1995,6 +2098,7 @@ function openProgress(){
    h+='<div class="note">'+totalPB+' personal best'+(totalPB===1?'':'s')+' since you started.</div>';
   }
   h+=milestoneBlock();
+  h+=pastTestsCard();
   h+='<div id="strBox">'+strengthBlock()+'</div>';
   const tg=nextTargets();
   if(tg.length){
@@ -2021,7 +2125,7 @@ function openProgress(){
  if(ds.length) h+='<div id="placeBox">'+placeBlock()+'</div>';
  h+='<div class="hr"></div>'+bodyweightBlock();
  document.getElementById('progBody').innerHTML=h;
- wireBodyweight(openProgress); wireStrength(openProgress); wireCompare(); wirePlace(); wireCalendar();
+ wireBodyweight(openProgress); wirePastTests(openProgress); wireStrength(openProgress); wireCompare(); wirePlace(); wireCalendar();
  document.getElementById('progbg').classList.add('show');
 }
 function closeProgress(){ document.getElementById('progbg').classList.remove('show'); }
@@ -2087,9 +2191,9 @@ function plannedSetsFor(k){ let n=0;
    live is set. */
 function setsByGroup(from,to,live){ const g={};
  Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>{ if(e.date<from||e.date>=to) return;
-  addSets(g,k,null,Array.isArray(e.sets)&&e.sets.length?e.sets.filter(s=>s.t!=='warm').length:plannedSetsFor(k)); }));
+  addSets(g,k,null,Array.isArray(e.sets)&&e.sets.length?e.sets.filter(s=>s.t!=='warm'&&s.t!=='max').length:plannedSetsFor(k)); }));
  if(live) liveDays().forEach(id=>Object.keys(cur[id]||{}).forEach(exId=>{
-  setGroups(cur[id][exId],exId,swaps,PLACE).forEach(G=>addSets(g,G.k,exId,G.slots.filter(x=>x.t!=='warm').length)); }));
+  setGroups(cur[id][exId],exId,swaps,PLACE).forEach(G=>addSets(g,G.k,exId,G.slots.filter(x=>x.t!=='warm'&&x.t!=='max').length)); }));
  return g; }
 /* [{g, done, planned}] for every group the plan trains, least-covered first. */
 function weekBalance(from,to,live){ const p=plannedByGroup(), s=setsByGroup(from,to,live);
@@ -2594,7 +2698,7 @@ function buildChart(pts,pts2){
  const last=pts.length-1, bi=pts.findIndex(p=>p.val===top);
  const nearLast=Math.abs(X(bi,pts[bi])-X(last,pts[last]))<26&&Math.abs(Y(top)-Y(pts[last].val))<14;
  pts.forEach((p,i)=>{ const x=X(i,p).toFixed(1); path+=(i?'L':'M')+x+' '+Y(p.val).toFixed(1)+' ';
-  dots+='<circle class="cx-dot '+(p.today?'today':(p.val===top?'best':''))+(p.home?' home':'')+'" cx="'+x+'" cy="'+Y(p.val).toFixed(1)+'" r="'+(p.today?r+.5:r)+'"/>';
+  dots+='<circle class="cx-dot '+(p.today?'today':(p.val===top?'best':''))+(p.home?' home':'')+(p.test?' test':'')+'" cx="'+x+'" cy="'+Y(p.val).toFixed(1)+'" r="'+(p.today?r+.5:r)+'"/>';
   if(i===last||(i===bi&&!nearLast))lbls+='<text class="cx-lbl" x="'+x+'" y="'+(Y(p.val)-9).toFixed(1)+'" text-anchor="middle">'+chartNum(p.val)+'</text>'; });
  let path2='';
  if(pts2&&pts2.length>1) pts2.forEach((p,i)=>{ path2+=(i?'L':'M')+X(i,p).toFixed(1)+' '+Y(p.val).toFixed(1)+' '; });
@@ -2643,7 +2747,7 @@ function chartVal(e,metric){
  return typeof e.top==='number'&&!isNaN(e.top)?e.top:null; }
 /* [{date, label, val, home}] for one metric over a span. */
 function chartSeries(k,metric,span){
- return chartEntries(k,span).map(e=>({date:e.date,label:shortDate(e.date),val:chartVal(e,metric),home:placeOf(e)==='home'}))
+ return chartEntries(k,span).map(e=>({date:e.date,label:shortDate(e.date),val:chartVal(e,metric),home:placeOf(e)==='home',test:(e.sets||[]).some(isMaxSet)}))
   .filter(p=>p.val!==null); }
 /* Today's unfinished session as an entry, the shape chartVal() reads. */
 function chartLiveEntry(dId,exId){ const t=dId?topWithReps(dId,exId):null; if(!t) return null;
@@ -2690,7 +2794,7 @@ function openChart(exId,dId){
   const chart=pts.length?buildChart(pts):
    '<div class="note">'+(inSpan.length?'None of the sessions in this range can show '+M.lbl.toLowerCase()+' (see below).':
     'Nothing logged in the last '+sp.lbl.toLowerCase()+'. Pick a longer range to see this lift.')+'</div>';
-  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
+  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+testLine(k)+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
    '<div class="stats"><div class="stat"><b>'+(best!==null?chartNum(best):'—')+'</b><span>'+bestLbl+'</span></div>'+
    '<div class="stat"><b>'+(last?chartNum(last.val):'—')+'</b><span>'+(last&&last.today?'Today':'Latest')+' '+M.unit+'</span></div>'+
    '<div class="stat"><b>'+(chg!==null?(chg>0?'+':chg<0?'−':'±')+chartNum(Math.abs(chg)):'—')+'</b><span>Change '+M.unit+'</span></div></div>'+
@@ -2798,8 +2902,8 @@ function cutBands(byDate,t0,t1,xAt,pt,ih){ if(!byDate||t1<=t0||!phases.length) r
  let h=''; phases.forEach(p=>{ if(p.kind!=='cut') return;
   const a=Math.max(t0,Date.parse(p.start)), b=Math.min(t1,Date.parse(p.stopped||today()));
   if(b<a) return; const x0=xAt((a-t0)/(t1-t0)), x1=Math.max(x0+3,xAt((b-t0)/(t1-t0)));
-  h+='<rect class="cx-cut" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
-   (x1-x0>22?'<text class="cx-cutl" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
+  h+='<rect class="cx-cut" style="fill:var(--accent);fill-opacity:.13;stroke:none" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
+   (x1-x0>22?'<text class="cx-cutl" style="fill:var(--muted);font-size:9px;font-weight:700" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
  return h; }
 /* ============ MILESTONES ============
    Worked out from history every time, never stored, so milestones reached
@@ -3412,9 +3516,9 @@ function removeExtra(d,it){
  if(!it.extra||anyDone(d.id,it.ex)) return false;
  d.items=d.items.filter(x=>x!==it); if(cur[d.id]) delete cur[d.id][it.ex];
  queueSave(); savePlan(); return true; }
-function endOfSession(d){ d.items=d.items.filter(it=>!it.extra); d.items.forEach(it=>{ delete it.skip; delete it.cutAdd; }); savePlan(); }
+function endOfSession(d){ d.items=d.items.filter(it=>!it.extra); d.items.forEach(it=>{ delete it.skip; delete it.cutAdd; delete it.maxAdd; }); savePlan(); }
 function cleanDays(days){ const c=JSON.parse(JSON.stringify(days));
- c.forEach(d=>{ d.items=d.items.filter(it=>!it.extra); d.items.forEach(it=>{ delete it.skip; delete it.cutAdd; }); }); return c; }
+ c.forEach(d=>{ d.items=d.items.filter(it=>!it.extra); d.items.forEach(it=>{ delete it.skip; delete it.cutAdd; delete it.maxAdd; }); }); return c; }
 /* Exercises logged in the last 30 days that aren't in today's session, most
    recent first -- after one pec deck finisher, it's at the top next time. */
 function recentIds(d){
@@ -3521,7 +3625,7 @@ function summarise(d){
   /* the exercise the sets were ticked as (split sessions), else the swap */
   const a=c[it.ex]||[], st=a.find(x=>x&&x.done&&typeof x.al==='string'), al=st?(st.al||null):(sw[it.ex]||null), k=hkey(it.ex,al), nm=vName(it.ex,al);
   a.forEach(x=>{ if(x&&x.done) places[x.at||at]=1; });
-  a.forEach(x=>{ if(x&&x.done&&x.t!=='warm') setsDone++; });
+  a.forEach(x=>{ if(x&&x.done&&x.t!=='warm'&&x.t!=='max') setsDone++; });
   vol+=exVolume(a); if(Array.isArray(p[it.ex])) prevVol+=exVolume(p[it.ex]);
   const e=topWithReps(d.id,it.ex);
   if(e){ tops.push({nm,top:e.top,reps:e.reps});
@@ -3578,7 +3682,7 @@ document.getElementById('sumbg').addEventListener('click',e=>{ if(e.target.id===
 let sessions=[];
 function logSession(d,td,at,sw){ const keys=[], places={}; let n=0;
  d.items.forEach(it=>{ if(it.skip||!topWithReps(d.id,it.ex)) return;
-  setGroups(cur[d.id]&&cur[d.id][it.ex],it.ex,sw,at).forEach(G=>{ const w=G.slots.filter(x=>x.t!=='warm');
+  setGroups(cur[d.id]&&cur[d.id][it.ex],it.ex,sw,at).forEach(G=>{ const w=G.slots.filter(x=>x.t!=='warm');   /* max tests count as sets done here: the session did them */
    if(!w.length) return; n+=w.length; places[G.at]=1; if(keys.indexOf(G.k)<0) keys.push(G.k); }); });
  if(!n) return null;
  const live=td===today(), start=live?(sessionStart[d.id]||null):null;
@@ -3957,6 +4061,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
  sessionAt=(await Store.get('gt4_startat'))||{};
  checkinSeen=(await Store.get('gt4_checkin'))||null;
  monthSeen=(await Store.get('gt4_monthseen'))||null;
+ testsSeen=(await Store.get('gt4_testsseen'))||null;
  ACTIVE=(a&&PLAN.days.some(d=>d.id===a))?a:PLAN.days[0].id;
  if(Store.mode()==='none'){
   const rec=readHash();

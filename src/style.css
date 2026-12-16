@@ -418,3 +418,17 @@
  .cutedit input#cutWeeks{width:72px}
  .chartwrap svg .cx-cut{fill:var(--accent);fill-opacity:.13;stroke:none} .cx-cutl{fill:var(--muted);font-size:9px;font-weight:700}
  .cdet small.csess{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin:4px 0 6px;line-height:1.5}
+ /* 47-maxtest */
+ .set.maxt .idx b{color:var(--accent)}
+ .idx small.typ.max{color:var(--accent)}
+ .chartwrap svg .cx-dot.test{fill:var(--card);stroke:var(--accent);stroke-width:2.5}
+ .ptests{border:1px solid var(--accent);border-radius:14px;padding:12px 12px 10px;margin:14px 0}
+ .ptests h5{margin-top:0}
+ .ptrow{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+ .ptrow input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+ .ptrow b{font-weight:800;white-space:nowrap}
+ .ptrow small{grid-column:2/4;color:var(--muted);font-size:11.5px}
+ .ptbtns{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+ .ptbtns .dbtn{flex:1;margin:0}
+ .ptbtns .mini{width:auto;padding:0 12px;font-size:12.5px}
+

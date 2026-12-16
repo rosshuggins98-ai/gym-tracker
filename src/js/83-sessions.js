@@ -14,7 +14,7 @@
 let sessions=[];
 function logSession(d,td,at,sw){ const keys=[], places={}; let n=0;
  d.items.forEach(it=>{ if(it.skip||!topWithReps(d.id,it.ex)) return;
-  setGroups(cur[d.id]&&cur[d.id][it.ex],it.ex,sw,at).forEach(G=>{ const w=G.slots.filter(x=>x.t!=='warm');
+  setGroups(cur[d.id]&&cur[d.id][it.ex],it.ex,sw,at).forEach(G=>{ const w=G.slots.filter(x=>x.t!=='warm');   /* max tests count as sets done here: the session did them */
    if(!w.length) return; n+=w.length; places[G.at]=1; if(keys.indexOf(G.k)<0) keys.push(G.k); }); });
  if(!n) return null;
  const live=td===today(), start=live?(sessionStart[d.id]||null):null;

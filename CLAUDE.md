@@ -152,7 +152,7 @@ cache-first would either never match (offline broken) or show the previous build
 One script scope; later modules call earlier ones. `src/js/`:
 `10-lib` (exercise library + cues) → `20-plans` (`DEFAULT_PLAN`, `FULL_BODY_PLAN`,
 `BEGINNER_PLAN`, `PRESETS`, `MIGRATE`, `BUILD`) → `30-storage` → `40-state`
-(helpers, PB, prefill, supersets, rest) → `45-phase` (cutting) → `50-render` → `55-rest` → `57-place`
+(helpers, PB, prefill, supersets, rest) → `45-phase` (cutting) → `47-maxtest` (max tests) → `50-render` → `55-rest` → `57-place`
 (gym / home) → `58-coach` → `59-effort` → `60-progress` → `61-week` (sets per
 muscle group, check-in, still-to-do strip, days done this week) → `62-cues` →
 `63-compare` (Progress "How you're doing": span vs the span before) → `64-swap` →
@@ -367,6 +367,28 @@ New module: pick a free number, end the file with a newline.
   several (a gym session and a home add-on). The calendar detail shows
   `sessionLines(date)`. Days before 2026-12-01 have no records, and every
   reader copes with that.
+- **Max tests** (`47-maxtest`, 2026-12-16, Ross asked). A 90kg × 2 pulldown
+  single had become "last session" and set the coach's target.
+  - A set with `t:'max'` is a max test. It's logged in a MAX row: "+ Max
+    test" sets `it.maxAdd`, today-only like `cutAdd`, prefilled with
+    `lastTestW`. A set's type can also be cycled to max.
+    `shiftMaxSlots` keeps MAX slots after the working sets when ± Set
+    changes their number.
+  - Records keep them: `entryFromSets` counts max like any non-warm set,
+    so it's a weight PB, it's on the charts (`.cx-dot.test` marker) and it
+    feeds the bench level.
+  - The coach never sees them. `coach()`, `stalled()` and `sinceJump()` go
+    through `coachHist()`/`noTests()`, which strip max sets and drop
+    test-only sessions.
+  - Also excluded: carry-forward, start-at-target, `setNudge`, `warmRest`'s
+    working weight, weekly set counts, the summary's set count, and the
+    "last" hint for working rows.
+  - Rest after a max set is at least `MAX_REST` (3:00).
+  - The chart page shows `testLine(k)`.
+  - `pastTests()` finds 1–3 rep sets at least 10% over that day's heaviest
+    5+ rep set (or the previous session's, for a test-only day). Progress
+    lists them for Ross to confirm (`markTests`); "Not tests" hides them
+    (`gt4_testsseen`, UI state).
 - **Effort** (`59-effort`): Felt strong / Normal / Hard work / Tired or unwell
   (keys `easy`/`solid`/`hard`/`off`; relabelled 2026-10-26), kept per date in
   `efforts` (`gt4_effort`, `effort` in backups), not on history entries. Picking

@@ -46,6 +46,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
  sessionAt=(await Store.get('gt4_startat'))||{};
  checkinSeen=(await Store.get('gt4_checkin'))||null;
  monthSeen=(await Store.get('gt4_monthseen'))||null;
+ testsSeen=(await Store.get('gt4_testsseen'))||null;
  ACTIVE=(a&&PLAN.days.some(d=>d.id===a))?a:PLAN.days[0].id;
  if(Store.mode()==='none'){
   const rec=readHash();

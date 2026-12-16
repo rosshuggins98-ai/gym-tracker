@@ -81,8 +81,8 @@ function lastSetUsed(dId,exId,n){ const a=cur[dId]&&cur[dId][exId]; const x=a&&a
 function removeSet(it,dId){ if(it.sets<=1) return false;
  const wu=wuOf(it);
  if(lastSetUsed(dId,it.ex,wu+it.sets)) return false;
- const r=planReps(it); r.pop(); it.reps=r; it.sets=r.length;
- const a=cur[dId]&&cur[dId][it.ex]; if(a) a.length=Math.min(a.length,wu+r.length);
+ const n0=repsFor(it).length, r=planReps(it); r.pop(); it.reps=r; it.sets=r.length;
+ const a=cur[dId]&&cur[dId][it.ex]; if(a){ if(maxRows(it)) shiftMaxSlots(dId,it,n0,repsFor(it).length); else a.length=Math.min(a.length,wu+r.length); }
  savePlan(); return true; }
 function addWarmup(d,it){ const wu=wuOf(it); if(wu>=WU_MAX) return false;
  const a=cur[d.id]&&cur[d.id][it.ex];
@@ -105,6 +105,7 @@ function slot(dId,exId,i,t){ if(!cur[dId])cur[dId]={}; if(!cur[dId][exId])cur[dI
   if(warm&&lw===null){ const s=warmSuggest(dId,exId,i); if(s){ lw=s.w; lr=s.r; } }   /* 58-coach */
   cur[dId][exId][i]={w:lw!==null?String(lw):'',r:lr!==null?String(lr):'',done:false};
   if(t==='warm') cur[dId][exId][i].t='warm';
+  if(t==='max') cur[dId][exId][i]=maxSlot(dId,exId,hkey(exId,curAlt(dId,exId)));   /* 47-maxtest */
  }
  return cur[dId][exId][i]; }
 /* Once a working set is ticked, the sets after it take its weight, so a
@@ -118,8 +119,8 @@ function slot(dId,exId,i,t){ if(!cur[dId])cur[dId]={}; if(!cur[dId][exId])cur[dI
    Returns the row indexes that changed. */
 const WARM_SHARE=0.8;
 function carryWeight(dId,exId,ri,n){ const a=(cur[dId]&&cur[dId][exId])||[], x=a[ri], out=[];
- if(!x||!x.done||x.t==='warm'||x.t==='drop'||String(x.w==null?'':x.w).trim()==='') return out;
- const end=Math.min(a.length,n==null?a.length:n), open=y=>y&&!y.done&&!y.wt&&y.t!=='warm'&&y.t!=='drop';
+ if(!x||!x.done||x.t==='warm'||x.t==='drop'||x.t==='max'||String(x.w==null?'':x.w).trim()==='') return out;
+ const end=Math.min(a.length,n==null?a.length:n), open=y=>y&&!y.done&&!y.wt&&y.t!=='warm'&&y.t!=='drop'&&y.t!=='max';
  const ref=a.slice(ri+1,end).find(y=>open(y)&&parseFloat(y.w)>0);
  if(ref&&parseFloat(x.w)<WARM_SHARE*parseFloat(ref.w)) return out;
  for(let j=ri+1;j<end;j++){ const y=a[j];
@@ -139,8 +140,8 @@ function refreshPrefills(){ Object.keys(cur).forEach(dId=>{ const c=cur[dId]||{}
 function repsUnconfirmed(x){ return !!(x&&x.done&&x.t!=='warm'&&!x.rt); }
 /* Set type cycle, tapped via the set-number badge: work (default/undefined) ->
    warm-up -> failure/AMRAP -> drop -> back to work. */
-function nextSetType(t){ return t==='drop'?undefined:t==='amrap'?'drop':t==='warm'?'amrap':'warm'; }
-function typeLabel(t){ return t==='warm'?'warm-up':t==='amrap'?'failure':t==='drop'?'drop set':''; }
+function nextSetType(t){ return t==='max'?undefined:t==='drop'?'max':t==='amrap'?'drop':t==='warm'?'amrap':'warm'; }
+function typeLabel(t){ return t==='warm'?'warm-up':t==='amrap'?'failure':t==='drop'?'drop set':t==='max'?'max test':''; }
 let custom={};       /* user-created exercises, merged into LIB at boot */
 function cleanName(t){ return String(t||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,40); }
 function newExId(name){
@@ -214,12 +215,13 @@ function lastSrc(dId,exId){
  Object.keys(prev).forEach(od=>{ if(od===dId||!fits(od)) return; const a=prev[od]&&prev[od][exId], dt=(prev[od]&&((prev[od]._dates&&prev[od]._dates[exId])||prev[od]._date))||'';
   if(Array.isArray(a)&&a.some(x=>x&&x.w)&&(!best||dt>best.dt)) best={sets:a,dt}; });
  if(best) return {sets:best.sets};
- if(here.length) return {top:here[here.length-1].top};
- if(h.length) return {top:h[h.length-1].top};
+ /* from history, a max test's weight is never a working set's hint (47-maxtest) */
+ const hc=coachHist(here.length?here:h);
+ if(hc.length) return {top:hc[hc.length-1].top};
  return null;
 }
 function lastW(dId,exId,i){ const s=lastSrc(dId,exId);
- if(s&&s.sets) return (s.sets[i]&&s.sets[i].w)?s.sets[i].w:null;
+ if(s&&s.sets) return (s.sets[i]&&s.sets[i].w&&s.sets[i].t!=='max')?s.sets[i].w:null;
  if(s&&s.top!==undefined) return s.top;
  const L=legacyLast[exId]; return (L&&L[i])?L[i]:null; }
 /* A warm-up row's prefill: the same row last time if that was a warm-up

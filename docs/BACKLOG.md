@@ -292,3 +292,8 @@ below.
   unstarted ones switch to home kit, and Finish files each set correctly.
   `gt4_sessions` adds one record per Finish (workout, place, length, sets),
   shown on the calendar.
+- 2026-12-16: **Max tests** (Ross asked). A MAX row (+ Max test) or a set
+  type of "max test". Records, PBs and charts keep it; the coach, weight
+  carry-over, weekly counts and "last" hints ignore it, and it gets 3:00
+  rest. The chart page shows the tested max. Progress lists likely past
+  tests to confirm. Also: the cut shading is styled on the shape itself.
