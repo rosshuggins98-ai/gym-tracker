@@ -45,7 +45,7 @@ function entryScore(e){ let m=0;
 /* No session in the last three beat the best before them. Needs four. Not a
    stall while the weight is climbing back by at least a jump across those
    three -- that's a reset already under way (lat pulldown: 55 -> 40, 45, 50). */
-function stalled(k,hh){ const h=hh||hist[k]||[]; if(h.length<4) return false;
+function stalled(k,hh){ const h=coachHist(hh||hist[k]); if(h.length<4) return false;
  const win=h.slice(-3), inc=incFor(k);
  if(inc>0&&win[2].top-win[0].top>=inc) return false;
  const sc=h.map(entryScore);
@@ -89,7 +89,7 @@ function firstAtTop(e){ const J=judged(e);
 /* Sessions rated an off day (59-effort) are left out too, unless that
    leaves nothing. */
 function coach(k,it){
- const raw=hist[k]||[]; if(!raw.length) return null;
+ const raw=coachHist(hist[k]); if(!raw.length) return null;   /* max tests out (47-maxtest) */
  const on=raw.filter(e=>!offDay(e)), all=on.length?on:raw;
  const here=all.filter(e=>placeOf(e)===PLACE), c=coachOn(k,it,here.length?here:all);
  if(!c) return c;
@@ -188,14 +188,14 @@ function applyTargets(d){ if(ticked(d.id)) return 0; let n=0;
   const co=coach(hkey(it.ex,swaps[it.ex]||null),it); if(!co||co.w==null||isNaN(+co.w)) return;
   const wu=wuOf(it), w=String(co.w);
   repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i);
-   if(y.done||y.wt||y.t==='warm'||y.t==='drop'||y.w===w) return; y.w=w; n++; }); });
+   if(y.done||y.wt||y.t==='warm'||y.t==='drop'||y.t==='max'||y.w===w) return; y.w=w; n++; }); });
  return n; }
 /* Progress since the last jump (2026-10-26): after a weight goes up the
    top-weight chart goes flat while the reps climb. The sessions in a row at
    the current working weight (this place's entries, like the coach), first
    against latest: the first set's reps and the total reps at that weight.
    Null until there are two sessions there. */
-function sinceJump(k){ const raw=hist[k]||[], here=raw.filter(e=>placeOf(e)===PLACE), h=here.length?here:raw;
+function sinceJump(k){ const raw=coachHist(hist[k]), here=raw.filter(e=>placeOf(e)===PLACE), h=here.length?here:raw;
  const at=e=>{ const J=judged(e), ws=J?J.sets:workSets(e); if(!ws.length) return null;
   const top=J?J.top:Math.max.apply(null,ws.map(s=>s.w)), t=ws.filter(s=>s.w===top);
   return {top,first:t[0].r||0,total:t.reduce((n,s)=>n+(s.r||0),0)}; };
@@ -223,15 +223,15 @@ function sinceJumpTxt(k){ const s=sinceJump(k); if(!s) return '';
 const WARM_REST={light:45,mid:75,heavyShare:2/3,heavyMin:90};
 function isWarmSlot(it,a,ri){ const x=a&&a[ri]; return ri<wuOf(it)||!!(x&&x.t==='warm'); }
 function warmRest(it,a,ri,full){ const x=a&&a[ri], w=parseFloat(x&&x.w);
- let work=0; for(let j=wuOf(it);a&&j<a.length;j++){ const y=a[j]; if(y&&y.t!=='warm'&&parseFloat(y.w)>0){ work=parseFloat(y.w); break; } }
+ let work=0; for(let j=wuOf(it);a&&j<a.length;j++){ const y=a[j]; if(y&&y.t!=='warm'&&y.t!=='max'&&parseFloat(y.w)>0){ work=parseFloat(y.w); break; } }
  let sec=WARM_REST.mid;
  if(w>0&&work>0){ const sh=w/work;
   sec=sh<0.6?WARM_REST.light:sh<=0.8?WARM_REST.mid:Math.max(WARM_REST.heavyMin,Math.round(full*WARM_REST.heavyShare/5)*5); }
  return Math.min(full,sec); }
-function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==='warm'||ri<wu) return null;
+function setNudge(it,a,ri){ const wu=wuOf(it), x=a&&a[ri]; if(!x||!x.done||x.t==='warm'||x.t==='max'||ri<wu) return null;
  const r=parseInt(x.r,10); if(isNaN(r)) return null; const hi=topRep(it);
  if(ri===wu&&hi&&r>=hi+2) return {extra:0,msg:'Save some for sets 2 and 3'};
- for(let j=ri-1;j>=wu;j--){ const p=a[j]; if(!p||!p.done||p.t==='warm') continue;
+ for(let j=ri-1;j>=wu;j--){ const p=a[j]; if(!p||!p.done||p.t==='warm'||p.t==='max') continue;
   const pr=parseInt(p.r,10); if(!isNaN(pr)&&pr-r>=3) return {extra:30,msg:'Reps dropped: 30s more rest'}; break; }
  return null; }
 /* A warm-up row with no past warm-up (2026-10-26): about 55% of this
@@ -243,7 +243,7 @@ function warmSuggest(dId,exId,i){ const d=PLAN.days.find(x=>x.id===dId), it=d&&d
  const step=incFor(k)||2.5, share=[0.55,0.75,0.85][i]||0.85, w=Math.max(step,Math.round(tw*share/step)*step);
  return {w:Math.round(w*100)/100,r:10}; }
 function applyCoach(d,it,w){ const wu=wuOf(it);
- repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i); if(!y.done&&y.t!=='warm') y.w=String(w); });
+ repsFor(it).forEach((_,i)=>{ const y=slot(d.id,it.ex,wu+i); if(!y.done&&y.t!=='warm'&&y.t!=='max') y.w=String(w); });
  queueSave(); flush(); render(); }
 
 /* Rep records: the heaviest weight lifted for at least N reps, from every

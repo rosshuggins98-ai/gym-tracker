@@ -35,7 +35,7 @@ function cutLastTouched(dId,it){ const a=cur[dId]&&cur[dId][it.ex], x=a&&a[wuOf(
 function cutRemoveSet(it,dId){ if(!activeCut()||!(it.cutAdd>0)) return false;
  const wu=wuOf(it), n=setsOf(it); if(cutLastTouched(dId,it)) return false;
  it.cutAdd--; if(!it.cutAdd) delete it.cutAdd;
- const a=cur[dId]&&cur[dId][it.ex]; if(a) a.length=Math.min(a.length,wu+n-1);
+ const a=cur[dId]&&cur[dId][it.ex]; if(a){ if(maxRows(it)) shiftMaxSlots(dId,it,n,n-1); else a.length=Math.min(a.length,wu+n-1); }
  savePlan(); return true; }
 async function startCut(start,weeks){ const td=today();
  const s=/^\d{4}-\d{2}-\d{2}$/.test(String(start||''))&&start<=td?start:td, w=Math.max(1,Math.min(26,parseInt(weeks,10)||CUT_WEEKS));

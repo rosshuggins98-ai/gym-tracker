@@ -12,7 +12,7 @@ function summarise(d){
   /* the exercise the sets were ticked as (split sessions), else the swap */
   const a=c[it.ex]||[], st=a.find(x=>x&&x.done&&typeof x.al==='string'), al=st?(st.al||null):(sw[it.ex]||null), k=hkey(it.ex,al), nm=vName(it.ex,al);
   a.forEach(x=>{ if(x&&x.done) places[x.at||at]=1; });
-  a.forEach(x=>{ if(x&&x.done&&x.t!=='warm') setsDone++; });
+  a.forEach(x=>{ if(x&&x.done&&x.t!=='warm'&&x.t!=='max') setsDone++; });
   vol+=exVolume(a); if(Array.isArray(p[it.ex])) prevVol+=exVolume(p[it.ex]);
   const e=topWithReps(d.id,it.ex);
   if(e){ tops.push({nm,top:e.top,reps:e.reps});
