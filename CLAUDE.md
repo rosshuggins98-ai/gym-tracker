@@ -403,10 +403,19 @@ New module: pick a free number, end the file with a newline.
     gains through `liftThenNow`, plus stalled or flat lifts.
   - Opposing-muscle balance (`pairBalance`: back/chest, hamstrings/quads,
     biceps/triceps): working sets in 4 weeks, flagged under 75%. Sets, not kg.
-  - Bench against FitnessVolt's standards (`BENCH_STD`, CC BY 4.0). The credit
-    "Powered by FitnessVolt" must stay wherever it's shown. Dumbbell bench is
-    converted at 2×DB/0.8 (`DB_TO_BB`). It needs `profile.sex` (`gt4_profile`)
-    and the latest body weight reading.
+  - Against other lifters (2026-12-20, Ross chose it): FitnessVolt's open gym
+    percentiles (`GYM_PCT`: 25th/median/75th/90th by body weight class, CC BY 4.0
+    from their strength-data page) for bench, incline bench and shoulder press;
+    `GYM_MAP` maps his keys, dumbbells per hand converted at 2×DB/0.8. The
+    credit "Powered by FitnessVolt" must stay wherever they're shown. Their
+    Beginner-to-Elite tables are their own model marked All Rights Reserved, so
+    they're not used (the old `BENCH_STD` came from one and was removed).
+    His own levels per lift (`targets`, `gt4_targets`, five kg one-rep maxes)
+    cover every other lift; the app ships none. Both need `bestE1(k)` (8 weeks,
+    ≤10 reps). Body weight is one number (`profile.bw`, `bodyNow()`, falls back
+    to the log); `bwNear` uses it too when there's no log. Shown on the Lifts
+    tab (`standardsBody`) and the chart page (`stdLine`, plus a dashed
+    `nextMark` line on Est. max).
   - Each chart page links to Strength Level (`SL_SLUG`, pages confirmed to
     exist). Their terms forbid copying their standards, so it is a link only.
     The app never fetches from either site.

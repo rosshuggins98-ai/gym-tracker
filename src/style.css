@@ -563,3 +563,19 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 .place button,.schip,.cmp-spans button,.ptbtns .mini{border-radius:var(--r-pill);min-height:var(--tap)}
 .hbtn,.ibtn,.msheet-top .close,.stepbtn,.step .sb{border:1px solid var(--edge);border-radius:var(--r-md)}
 .stepbtn{border-radius:var(--r-sm)}
+/* Against other lifters (2026-12-20) */
+.bwrow{align-items:flex-end;gap:8px;margin-top:8px}
+.bwrow small{display:block;font-size:var(--fs-xs);color:var(--muted);font-weight:600;margin-bottom:4px}
+.bwrow input.bad{border-color:var(--warn)}
+.stdrow{border-top:1px solid var(--line);padding:12px 0 10px}
+.stdhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stdhead b{font-size:var(--fs-md)} .stdhead span{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.stdrow .stdlv{margin:8px 0 6px} .stdrow .stdlv b{font-size:var(--fs-sm)}
+.stdrow .stdopen{margin-top:6px}
+.stdedit{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.stdedit label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);color:var(--muted);font-weight:700;min-width:0}
+.stdedit input{width:100%;min-width:0;min-height:44px;text-align:center;background:var(--card2);border:1px solid var(--edge);border-radius:var(--r-sm);color:var(--text);font:inherit;font-weight:700}
+.stdedit .note,.stdedit .ptbtns{grid-column:1/-1}
+.cx-guide{stroke:var(--done);stroke-width:1.2;stroke-dasharray:4 3}
+.cx-guidel{fill:var(--done);font-weight:700}
+.stdrow.bare{padding:6px 0}.stdrow.bare .stdhead{align-items:center}.stdrow.bare b{font-weight:700}

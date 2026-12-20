@@ -14,6 +14,7 @@ const byDateAsc=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
 function kgTxt(n){ return Math.round(n).toLocaleString('en-GB')+'kg'; }
 /* The bodyweight reading nearest a date, before or after. */
 function bwNear(date){ let best=null, gap=Infinity;
+ if(!bodyweight.length&&profile.bw>0) return {date,kg:profile.bw};   /* the one-number body weight (71-strength) */
  bodyweight.forEach(e=>{ const g=Math.abs(new Date(e.date)-new Date(date)); if(g<gap){ gap=g; best=e; } }); return best; }
 /* Every entry of every lift, oldest first, as {k, e}. */
 function allEntries(){ const out=[]; Object.keys(hist).forEach(k=>(hist[k]||[]).forEach(e=>out.push({k,e,date:e.date}))); return out.sort(byDateAsc); }

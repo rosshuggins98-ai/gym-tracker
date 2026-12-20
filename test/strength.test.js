@@ -7,30 +7,54 @@ const deq=(a,b,m)=>assert.deepEqual(plain(a),b,m);
 const S=(w,r,n)=>Array.from({length:n||3},()=>({w,r}));
 const ent=(app,ago,w,r)=>({date:app.addDays(app.today(),-ago),top:w,reps:r,vol:w*r*3,sets:S(w,r)});
 
-test('benchStd: table rows as they are, interpolated between, clamped at the ends',async()=>{
+test('gymRow: gym percentile rows by body weight, interpolated, clamped',async()=>{
  const {app}=await load();
- deq(app.benchStd('male',81.6),[54.9,75.3,100.2,128.8,159.7]);
- deq(app.benchStd('male',79.35),[52.9,72.8,97.5,125.7,156.1],'halfway between 77.1 and 81.6');
- deq(app.benchStd('male',30),[24.0,38.1,56.7,78.5,102.5]);
- deq(app.benchStd('female',200),[36.7,54.9,77.6,104.3,133.8]);
- assert.equal(app.benchStd('male',0),null); assert.equal(app.benchStd('',80),null);
+ deq(app.gymRow('bench','male',83),[79.3,92.6,106.7,119.5]);
+ deq(app.gymRow('bench','male',78.5),[75.4,87.4,101.3,113.7],'halfway between 74 and 83');
+ deq(app.gymRow('ohp','male',40),[34.2,40.8,48.0,55.0]);
+ deq(app.gymRow('incline','female',200),[39.1,46.7,55.7,95.1]);
+ assert.equal(app.gymRow('bench','male',0),null); assert.equal(app.gymRow('bench','',80),null); assert.equal(app.gymRow('rdl','male',80),null);
 });
 
-test('benchBest: dumbbell bench per hand converted to a barbell max; a barbell bench wins; only the last 8 weeks, 10 reps or fewer',async()=>{
+test('gymPct: rough percentile, below 25th and top 10% stated, kg to the next mark',async()=>{
+ const {app}=await load(); const row=[79.3,92.6,106.7,119.5];
+ const m=app.gymPct(92.6,row); assert.equal(m.pct,50); deq(m.next,{p:75,kg:14.1});
+ assert.equal(app.gymPct(86,row).pct,38);
+ const lo=app.gymPct(70,row); assert.equal(lo.below,true); assert.equal(lo.pct,null); deq(lo.next,{p:25,kg:9.3});
+ const hi=app.gymPct(130,row); assert.equal(hi.top,true); assert.equal(hi.next,null);
+});
+
+test('gymFor: needs sex and a body weight; dumbbells per hand converted; last 8 weeks, 10 reps or fewer',async()=>{
  const {app,set}=await load();
- set('hist',{dbbench:[ent(app,70,30,10),ent(app,10,26,10),ent(app,5,24,15)]});
- const B=app.benchBest();
- assert.equal(B.from,'dbbench'); assert.equal(B.e1,86.8,'26 x 10 is 34.7 per hand, x2 / 0.8');
- set('hist',{dbbench:[ent(app,10,26,10)],bench:[ent(app,3,60,8)]});
- assert.equal(app.benchBest().from,'bench'); assert.equal(app.benchBest().e1,76);
- set('hist',{}); assert.equal(app.benchBest(),null);
+ set('hist',{dbbench:[ent(app,70,30,10),ent(app,10,26,10),ent(app,5,24,15)]}); set('bodyweight',[]);
+ set('profile',{}); assert.equal(app.gymFor('dbbench'),null);
+ set('profile',{sex:'male',bw:83});
+ const G=app.gymFor('dbbench'); assert.equal(G.t,'bench'); assert.equal(G.e1,86.8,'26 x 10 is 34.7 per hand, x2 / 0.8'); assert.equal(G.conv,true);
+ assert.equal(app.gymFor('legpress'),null,'no open data for leg press');
+ set('profile',{sex:'male'}); set('bodyweight',[{date:'2026-12-01',kg:74}]);
+ assert.equal(app.gymFor('dbbench').bw,74,'falls back to the body weight log');
 });
 
-test('benchLevel: highest level reached and kg to the next',async()=>{
- const {app}=await load(); const std=[54.9,75.3,100.2,128.8,159.7];
- deq(app.benchLevel(86.7,std),{level:1,std,next:13.5});
- assert.equal(app.benchLevel(40,std).level,-1); assert.equal(app.benchLevel(40,std).next,14.9);
- assert.equal(app.benchLevel(170,std).next,null);
+test('own levels: five ascending kg, level reached and kg to the next; backed up',async()=>{
+ const {app,set}=await load();
+ assert.equal(await app.setTargets('rdl',[60,90,'x',150,190]),false);
+ assert.equal(await app.setTargets('rdl',[60,90,80,150,190]),false,'must rise');
+ assert.equal(await app.setTargets('rdl',['60','90','120,5','150','190']),true);
+ deq(app.targets.rdl,[60,90,120.5,150,190]);
+ set('hist',{rdl:[ent(app,3,90,8)]});
+ const O=app.ownFor('rdl'); assert.equal(O.level,1); deq(O.next,{name:'Intermediate',kg:Math.round((120.5-O.e1)*10)/10});
+ deq(app.nextMark('rdl'),{val:120.5,label:'Intermediate'});
+ const b=JSON.parse(JSON.stringify(app.backup())); deq(b.targets,{rdl:[60,90,120.5,150,190]});
+ const {app:app2,ctx}=await load();
+ b.targets.bad=[1,2]; ctx.window.__imp=b; await app2.applyImport();
+ deq(app2.targets,{rdl:[60,90,120.5,150,190]},'round trip; bad rows dropped');
+ await app.setTargets('rdl',null); assert.equal(app.targets.rdl,undefined);
+});
+
+test('one body weight number: kept in profile, used before the log',async()=>{
+ const {app,set}=await load(); set('bodyweight',[{date:'2026-12-01',kg:74}]);
+ assert.equal(await app.setBW('abc'),false); assert.equal(await app.setBW('82,5'),true);
+ assert.equal(app.bodyNow(),82.5);
 });
 
 test('strengths and focus: fastest gains over 4 weeks, and stalled or flat lifts',async()=>{
