@@ -22,7 +22,7 @@ function drawEdit(){
    (wuOf(it)?'<small>'+wuOf(it)+' warm-up row'+(wuOf(it)===1?'':'s')+' above set 1 (not counted as sets).</small>':'')+
    '<input inputmode="numeric" data-rest="1" value="'+restFor(it)+'" style="width:72px">'+
    '<small>Rest between sets, seconds.</small>'+
-   (idx<d.items.length-1?'<button class="mini ssb'+(it.super?' on':'')+'" data-a="ss" style="width:auto;padding:0 10px;font-size:11px;margin-top:6px">'+
+   (idx<d.items.length-1?'<button class="mini ssb'+(it.super?' on':'')+'" data-a="ss" style="width:auto;padding:0 10px;font-size:12px;margin-top:6px">'+
     (it.super?'Superset with next ✓':'Superset with next')+'</button>':'')+'</div>'+
    '<button class="mini" data-a="up">'+I.up+'</button><button class="mini" data-a="dn">'+I.dn+'</button>'+
    '<button class="mini del" data-a="rm">×</button>';

@@ -2,11 +2,12 @@
 <body>
 <div class="wrap">
  <header>
-  <div class="title"><h1>Gym Tracker</h1><span class="pill reps" id="buildBadge" style="margin-left:2px"></span><span class="sub" id="weekTag"></span><span class="spacer"></span>
+  <div class="title"><h1>Gym Tracker</h1><span class="spacer"></span>
    <button class="hbtn" id="progBtn" onclick="openProgress()" aria-label="Progress"></button>
    <button class="hbtn" id="editBtn" onclick="openEdit()" aria-label="Edit plan"></button>
    <button class="hbtn" id="dataBtn" onclick="openData()" aria-label="Data"></button>
    <button class="hbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme"></button></div>
+  <div class="tmeta"><span class="pill reps" id="buildBadge"></span><span class="sub" id="weekTag"></span></div>
   <div class="toggle" id="dayToggle"></div>
   <div class="weekgoal" id="weekGoal" title="Tap to change your weekly target"></div>
   <div class="progress"><i id="bar"></i></div>
@@ -22,7 +23,7 @@
 
 <div class="sheet-bg" id="sheetbg"><div class="sheet">
  <h4>Finish this session?</h4>
- <p>Today's top weight for each exercise is saved to its progress chart, then the boxes clear for next time.</p>
+ <p>Every ticked set is saved, then the boxes clear for next time.</p>
  <div class="place" id="finishPlace"></div>
  <div class="finwarn" id="finishWarn"></div>
  <div class="place effort" id="finishEffort"></div>

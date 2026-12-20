@@ -35,7 +35,7 @@ function render(){
  if(d.warm){
   const w=document.createElement('div'); w.className='warm'+(warmDone[d.id]===today()?' on':'');
   w.innerHTML='<div class="wt"><b>Warm up first</b><small>'+d.warm+'</small></div>'+
-   '<button class="tick'+(warmDone[d.id]===today()?' on':'')+'">'+I.tick+'</button>';
+   '<button class="tick'+(warmDone[d.id]===today()?' on':'')+'" aria-label="Warm-up done" aria-pressed="'+(warmDone[d.id]===today())+'">'+I.tick+'</button>';
   w.querySelector('.tick').addEventListener('click',()=>{
    if(warmDone[d.id]===today()) delete warmDone[d.id]; else warmDone[d.id]=today();
    Store.set('gt4_warm',warmDone); render(); });
@@ -67,10 +67,10 @@ function card(it,d,idx){
  if(role==='first'){ const sb=document.createElement('div'); sb.className='ssbar'; sb.textContent='Superset'; c.appendChild(sb); }
  const h=document.createElement('div'); h.className='ex-head';
  h.innerHTML='<div><div class="name">'+name+'</div>'+notePreview+'<div class="meta"></div></div><div class="exbtns">'+
-  '<button class="ibtn infob">'+I.info+'</button>'+
-  '<button class="ibtn swapb'+(alt?' on':'')+'">'+I.swap+'</button>'+
-  '<button class="ibtn chartb">'+I.chart+'</button>'+
-  '<button class="ibtn plateb">'+I.plate+'</button></div>';
+  '<button class="ibtn infob" aria-label="Exercise tips">'+I.info+'</button>'+
+  '<button class="ibtn swapb'+(alt?' on':'')+'" aria-label="Swap exercise">'+I.swap+'</button>'+
+  '<button class="ibtn chartb" aria-label="Chart">'+I.chart+'</button>'+
+  '<button class="ibtn plateb" aria-label="Plates">'+I.plate+'</button></div>';
  c.appendChild(h);
  if(noteText) h.querySelector('.exnote').addEventListener('click',()=>openCue(exId));
  h.querySelector('.infob').addEventListener('click',()=>openCue(exId));
@@ -89,21 +89,21 @@ function card(it,d,idx){
   const x=slot(d.id,exId,ri,isW?'warm':isM?'max':undefined), tt=isW?'':isM?'1–3':(tg===null||tg==='max')?'max':tg;
   const tw=isM?lastTestW(k0):null;
   const lw=isW?warmLast(d.id,exId,ri,'w'):isM?tw:lastW(d.id,exId,ri), lt=lw!==null?(isM?'last test ':'last ')+'<b>'+lw+'</b>':'';
-  const typLbl=isW?'warm-up':typeLabel(x.t);
+  const typLbl=isW?'':({warm:'warm',amrap:'fail',drop:'drop',max:isM?'':'max'})[x.t]||'', sn=isW?'Warm-up set':isM?'Max test':'Set '+(i+1);
   const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(x.t==='max'?' maxt':'')+(repsUnconfirmed(x)?' unconf':'');
   row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+(isW||isM?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
    (typLbl?'<small class="typ '+(isW?'warm':x.t)+'">'+typLbl+'</small>':'')+'</div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="w" data-d="-'+stepW+'">&minus;</button>'+
-    '<input inputmode="decimal" placeholder="–" value="'+(x.w||'')+'" data-k="w">'+
+    '<input inputmode="decimal" placeholder="–" value="'+(x.w||'')+'" data-k="w" aria-label="'+sn+' weight, kg">'+
     '<button class="stepbtn" data-f="w" data-d="'+stepW+'">+</button></div>'+
     '<span class="last">'+lt+'</span></div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="r" data-d="-1">&minus;</button>'+
-    '<input inputmode="numeric" placeholder="'+(tt||'–')+'" value="'+(x.r||'')+'" data-k="r">'+
+    '<input inputmode="numeric" placeholder="'+(tt||'–')+'" value="'+(x.r||'')+'" data-k="r" aria-label="'+sn+' reps">'+
     '<button class="stepbtn" data-f="r" data-d="1">+</button></div>'+
     '<span class="last">'+(repsUnconfirmed(x)?'not typed':'')+'</span></div>'+
-   '<button class="tick'+(x.done?' on':'')+'">'+I.tick+'</button>';
+   '<button class="tick'+(x.done?' on':'')+'" aria-label="Tick '+sn.toLowerCase().replace(/^set/,'set')+'" aria-pressed="'+!!x.done+'">'+I.tick+'</button>';
   const wI=row.querySelector('[data-k="w"]'),rI=row.querySelector('[data-k="r"]'),tk=row.querySelector('.tick');
   const markTyped=y=>{ if(!y.rt){ y.rt=true; row.classList.remove('unconf'); row.querySelectorAll('.last')[1].textContent=''; } };
   wI.addEventListener('input',()=>{ const y=slot(d.id,exId,ri); y.w=wI.value; y.wt=true; queueSave(); pills(c,it,d); });
@@ -120,7 +120,7 @@ function card(it,d,idx){
     queueSave(); flush(); pills(c,it,d);
    });
   });
-  tk.addEventListener('click',()=>{ const y=slot(d.id,exId,ri); y.done=!y.done; tk.classList.toggle('on',y.done);
+  tk.addEventListener('click',()=>{ const y=slot(d.id,exId,ri); y.done=!y.done; tk.classList.toggle('on',y.done); tk.setAttribute('aria-pressed',String(y.done));
    if(y.done) stampSet(y,exId,alt); else unstampSet(y);
    if(y.done){ noteTick(d.id);
     /* the sets after this one take its weight (carryWeight), on screen too */
