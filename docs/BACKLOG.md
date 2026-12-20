@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Learned rest.** Sets record their tick time; once an exercise
+- 2026-12-20 `a7812df`: **Learned rest.** Sets record their tick time; once an exercise
   has 4 rests over 2 sessions, the timer uses Ross's typical rest for it.
 
 - 2026-12-20 `05595ad`: **Design review batch 4c: tokens.** Type, radius, spacing and tap
