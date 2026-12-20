@@ -457,6 +457,13 @@ New module: pick a free number, end the file with a newline.
   done by clicking the backdrop, so a new sheet needs nothing more than the
   usual backdrop listener. The rest bar is announced through `#restSay`
   (aria-live) at start and end; it already vibrated at the end.
+- **Style tokens** (design review batch 4, 2026-12-20): type scale `--fs-xs`
+  12 / `--fs-sm` 13 / `--fs-md` 15 / `--fs-lg` 17 / `--fs-xl` 20 / `--fs-2xl` 24,
+  radii `--r-sm` 8 / `--r-md` 12 / `--r-lg` 16 / `--r-pill`, spacing `--sp-1..6`
+  and `--tap` 44. New rules use them. Buttons come in four looks (primary,
+  secondary, chip, icon), grouped at the end of `style.css`; a new button joins
+  a group rather than getting its own look. Static inline styles live in `u-*`
+  utility classes; inline `style=` is only for computed widths and positions.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".

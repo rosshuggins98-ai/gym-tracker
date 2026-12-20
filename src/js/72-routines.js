@@ -27,8 +27,8 @@ function drawRoutines(){
  if(!routines.length){ box.innerHTML='<div class="note">No saved routines yet.</div>'; return; }
  box.innerHTML=routines.map(r=>'<div class="erow" data-id="'+r.id+'"><div class="en"><b>'+r.label+'</b>'+
   '<small>'+r.days.length+' day'+(r.days.length===1?'':'s')+' · saved '+shortDate(r.savedISO)+'</small></div>'+
-  '<button class="mini rload" style="width:auto;padding:0 10px;font-size:12px">Load</button>'+
-  '<button class="mini del rdel" style="width:auto;padding:0 10px;font-size:12px">Delete</button></div>').join('');
+  '<button class="mini rload u-btn-sm">Load</button>'+
+  '<button class="mini del rdel u-btn-sm">Delete</button></div>').join('');
  box.querySelectorAll('.erow').forEach(row=>{
   const id=row.dataset.id;
   row.querySelector('.rload').addEventListener('click',()=>loadRoutine(id));

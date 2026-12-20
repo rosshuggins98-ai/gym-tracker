@@ -117,8 +117,8 @@ function benchBody(){
  const sexBtns='<div class="place" id="sexPick"><span class="lbl">Compare with</span>'+[['male','Men'],['female','Women']].map(([v,l])=>
   '<button data-s="'+v+'"'+(profile.sex===v?' class="on"':'')+'>'+l+'</button>').join('')+'</div>';
  const bw=latestBW();
- if(!profile.sex||!bw) return sexBtns+(bw?'':'<div class="erow" style="align-items:stretch;margin-top:8px"><div class="en" style="flex:1"><input id="stdBw" inputmode="decimal" placeholder="Your bodyweight in kg" style="margin-top:0"></div>'+
-  '<button class="mini" id="stdBwGo" style="width:auto;padding:0 12px;font-size:12px">Save</button></div>')+
+ if(!profile.sex||!bw) return sexBtns+(bw?'':'<div class="erow u-stretch u-mt8"><div class="en u-grow"><input id="stdBw" inputmode="decimal" placeholder="Your bodyweight in kg" class="u-mt0"></div>'+
+  '<button class="mini u-btn-sm" id="stdBwGo">Save</button></div>')+
   '<div class="note">Bench standards depend on bodyweight. One reading is enough; update it every few months.</div>';
  const B=benchBest();
  if(!B) return sexBtns+'<div class="note">Log a bench session (10 reps or fewer on a set) to see where it sits.</div>';

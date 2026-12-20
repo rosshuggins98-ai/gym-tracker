@@ -58,7 +58,7 @@ function milestoneBlock(){ const got=milestones().reverse(), nx=nextMilestones()
  if(!got.length&&!nx.length) return '';
  return '<h5>Milestones</h5>'+(got.length?got.slice(0,4).map(msRow).join(''):'<div class="note">None yet — the first is 10 sessions.</div>')+
   (got.length>4?'<div class="note">'+got.length+' reached so far.</div>':'')+
-  (nx.length?'<div class="ck-sub" style="margin-top:12px">Next up</div>'+nx.map(n=>'<div class="msnext"><span class="nm">'+n.label+'</span>'+
+  (nx.length?'<div class="ck-sub u-mt12">Next up</div>'+nx.map(n=>'<div class="msnext"><span class="nm">'+n.label+'</span>'+
    '<span class="bar"><i style="width:'+Math.round(n.f*100)+'%"></i></span><span class="n">'+n.left+'</span></div>').join(''):''); }
 /* Summary sheet: any milestone this session's date reached. */
 function milestonesOn(date){ return milestones().filter(m=>m.date===date); }

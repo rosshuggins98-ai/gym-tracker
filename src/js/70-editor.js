@@ -11,18 +11,18 @@ function drawEdit(){
  d.items.forEach((it,idx)=>{
   const r=document.createElement('div'); r.className='erow';
   const canRm=it.sets>1&&!lastSetUsed(d.id,it.ex,wuOf(it)+it.sets), lo=loFor(it);
-  r.innerHTML='<div class="en"><b>'+exName(it.ex)+(it.extra?' <small style="display:inline">· today only</small>':it.skip?' <small style="display:inline">· skipped today</small>':'')+'</b>'+
+  r.innerHTML='<div class="en"><b>'+exName(it.ex)+(it.extra?' <small class="u-inline">· today only</small>':it.skip?' <small class="u-inline">· skipped today</small>':'')+'</b>'+
    '<div class="step"><button class="sb" data-a="minus"'+(canRm?'':' disabled')+'>&minus;</button>'+
-   '<span class="sv">'+it.sets+' set'+(it.sets===1?'':'s')+(setsOf(it)<it.sets?' <small style="display:inline">('+setsOf(it)+' now)</small>':'')+'</span>'+
+   '<span class="sv">'+it.sets+' set'+(it.sets===1?'':'s')+(setsOf(it)<it.sets?' <small class="u-inline">('+setsOf(it)+' now)</small>':'')+'</span>'+
    '<button class="sb" data-a="plus">+</button></div>'+
    '<input value="'+planReps(it).join(', ')+'" data-i="'+idx+'">'+
    '<small>Top of the rep range per set, comma separated. Type <b>max</b> for to-failure.</small>'+
-   (lo?'<input inputmode="numeric" data-lo="1" value="'+lo+'" style="width:72px">'+
+   (lo?'<input inputmode="numeric" data-lo="1" value="'+lo+'" class="u-w72">'+
     '<small>Bottom of the range: every set stays at or above this before the weight goes up.</small>':'')+
    (wuOf(it)?'<small>'+wuOf(it)+' warm-up row'+(wuOf(it)===1?'':'s')+' above set 1 (not counted as sets).</small>':'')+
-   '<input inputmode="numeric" data-rest="1" value="'+restFor(it)+'" style="width:72px">'+
+   '<input inputmode="numeric" data-rest="1" value="'+restFor(it)+'" class="u-w72">'+
    '<small>Rest between sets, seconds.</small>'+
-   (idx<d.items.length-1?'<button class="mini ssb'+(it.super?' on':'')+'" data-a="ss" style="width:auto;padding:0 10px;font-size:12px;margin-top:6px">'+
+   (idx<d.items.length-1?'<button class="mini ssb'+(it.super?' on':'')+' u-btn-sm u-mt6" data-a="ss">'+
     (it.super?'Superset with next ✓':'Superset with next')+'</button>':'')+'</div>'+
    '<button class="mini" data-a="up">'+I.up+'</button><button class="mini" data-a="dn">'+I.dn+'</button>'+
    '<button class="mini del" data-a="rm">×</button>';
