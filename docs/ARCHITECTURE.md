@@ -54,6 +54,7 @@ legacy weights. So a new preset shows real numbers from its first session.
 | `gt4_prev` | last completed session per day `{dayId: {exId: [{w,r,done,t?}], _date}}`, drives the "last" hint; `_date` (from 2026-09-16) ranks days when `lastSrc()` falls back to another day |
 | `gt4_hist` | `{historyKey: [{date, top, reps, vol?, sets?, at?}]}`: one entry per lift per date, in date order (`addHistEntry`) -- `vol` (sets x reps x kg, working sets only) is present from 2026-09-11 onward; older entries lack it and count as 0 toward volume stats rather than being guessed at. `sets` (every ticked set, `{w, r, t?}`) from 2026-09-23 |
 | `gt4_dedupe1` | set once the one-off duplicate-session clean-up (`dropDupeDays`) has run |
+| `gt4_planfix1` | date the 2026-12-20 plan changes (`runPlanFix`, `90-migrate`) were made to the live plan; the plan before them is saved as the routine "Before 20 Dec changes". Not in backups |
 | `gt4_checkin` | Monday (ISO date) of the week whose check-in card was dismissed |
 | `gt4_monthseen` | `YYYY-MM` of the monthly review card last dismissed (UI state, like `gt4_checkin`; not in backups) |
 | `gt4_weektarget` | sessions/week target shown on the main screen (default 3) |

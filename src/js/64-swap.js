@@ -66,7 +66,20 @@ function openSwap(exId){ swapT=exId; const L=LIB[exId]||{alts:[]}, alt=swaps[exI
 async function chooseSwap(v){ const id=swapT; if(!id)return;
  if(PLACE==='home'){ homePicks[id]=v===null?'':v; swaps=homeSwapMap(); await Store.set('gt4_homeswaps',homePicks); }
  else { if(v===null)delete swaps[id]; else swaps[id]=v; await Store.set('gt4_swaps',swaps); }
+ refillAfterSwap(id); queueSave();
  mirrorHash(); closeSwap(); render(); }
+/* A swap mid-workout (2026-12-20, Ross found it): the sets not yet touched
+   still held the old exercise's weights and reps. They now take the new
+   exercise's target weight and last reps; ticked, typed and stepped sets,
+   warm-up rows and max tests keep theirs. Before a workout starts
+   applyTargets() already does this. */
+function refillAfterSwap(exId){ PLAN.days.forEach(d=>{ const it=d.items.find(i=>i.ex===exId), a=cur[d.id]&&cur[d.id][exId]; if(!it||!Array.isArray(a)) return;
+ const wu=wuOf(it), k=hkey(exId,curAlt(d.id,exId)), co=coach(k,it);
+ const he=coachHist(hist[k]||[]).slice(-1)[0], hs=he&&he.sets?he.sets.filter(y=>y.t!=='warm'):[];
+ repsFor(it).forEach((_,i)=>{ const x=a[wu+i]; if(!x||x.done||x.wt||x.rt||x.t==='warm'||x.t==='max') return;
+  const w=co&&co.w!=null?co.w:lastW(d.id,exId,wu+i);
+  let r=lastR(d.id,exId,wu+i); if(r==null&&he) r=hs[i]?hs[i].r:(hs.length?null:he.reps);
+  x.w=w!=null?String(w):''; x.r=r!=null?String(r):''; }); }); }
 function closeSwap(){ document.getElementById('swapbg').classList.remove('show'); }
 document.getElementById('swapbg').addEventListener('click',e=>{ if(e.target.id==='swapbg')closeSwap(); });
 
