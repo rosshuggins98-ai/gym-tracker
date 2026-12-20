@@ -162,7 +162,7 @@ sets) → `68-chart` → `69-milestones` (milestones, monthly review) → `70-ed
 `72-routines` → `74-theme` → `76-data`
 (export/import) → `78-onthefly` (today-only extras, skips) → `80-bodyweight` →
 `82-summary` → `83-sessions` (session log) → `84-autobackup` → `85-unsaved` (dating a workout, the unsaved-workout card) →
-`86-actions` (finish) → `90-migrate` → `99-boot`.
+`86-actions` (finish) → `88-sheets` (focus, Escape, back button) → `90-migrate` → `99-boot`.
 New module: pick a free number, end the file with a newline.
 
 ## Key concepts
@@ -450,6 +450,13 @@ New module: pick a free number, end the file with a newline.
   `whyOpen`, `warmOpen`, `monthOpen` are UI state, never stored. Progress has
   three tabs (`progTab`: Overview, Lifts, Balance); all three are built and only
   shown or hidden, so every `wire*()` still finds its elements.
+- **Sheets** (`88-sheets`, 2026-12-20): a MutationObserver on every
+  `.sheet-bg` sees it open and close. Opening moves focus into the sheet and
+  pushes a history entry, so the phone's back button closes the sheet; closing
+  returns focus and takes the entry off. Escape closes the top sheet. Closing is
+  done by clicking the backdrop, so a new sheet needs nothing more than the
+  usual backdrop listener. The rest bar is announced through `#restSay`
+  (aria-live) at start and end; it already vibrated at the end.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".

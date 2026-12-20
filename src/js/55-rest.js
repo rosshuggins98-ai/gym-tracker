@@ -5,7 +5,10 @@ function restStart(sec){
  const el=document.getElementById('rest'); el.classList.add('show'); el.classList.remove('done');
  document.getElementById('restL').textContent='Rest';
  clearInterval(restIv); restIv=setInterval(restTick,250); restTick();
+ restSay('Rest '+fmtRest(sec)+' started');
 }
+/* Read out by screen readers (aria-live); the countdown itself stays quiet. */
+function restSay(t){ const el=document.getElementById('restSay'); if(el) el.textContent=t; }
 function restAdd(sec){ if(restEnd<Date.now())restEnd=Date.now(); restEnd+=sec*1000;
  const el=document.getElementById('rest'); el.classList.remove('done');
  document.getElementById('restL').textContent='Rest';
@@ -27,6 +30,7 @@ function restTick(){
   document.getElementById('restL').textContent='Go — next set';
   clearInterval(restIv); restIv=null;
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  restSay('Rest over. Next set.');
   setTimeout(()=>{ if(!restIv) restStop(); },8000); return; }
  const s=Math.ceil(ms/1000);
  t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
