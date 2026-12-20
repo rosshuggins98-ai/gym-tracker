@@ -120,7 +120,7 @@ function coachOn(k,it,h){
    why='Only '+use.length+' of '+need+' sets at '+top+'kg'+(lighter?' (one was '+lighter.w+'kg)':'')+' — '+(need===2?'both':'all '+need)+' need to be at '+top+'kg.';
    if(J.sets[0].w<top) why+=' If that lighter set was a warm-up, tap its number to mark it.';
   }
-  else if(first<hi) why='First set: '+first+' reps. Go up when it reaches '+hi+(low.length?', with every set at '+lo+'+':'')+'.';
+  else if(first<hi) why='First set '+first+' of '+hi+', then up'+(low.length?' (every set '+lo+'+)':'')+'.';
   else if(low.length) why='A set dropped to '+low[0].r+' — every set needs '+lo+'+ before going up.';
   else hit=true;
  } else {
@@ -146,7 +146,7 @@ function coachOn(k,it,h){
     const w=before!=null?before:r25(top-inc);
     if(w>0) return Object.assign(base,{kind:'down',w,why:'Under '+lo+' reps at '+top+'kg two sessions running — go back to '+w+'kg and build up to '+hi+'.'});
    }
-   why='Under the '+lo+'-rep floor — normal straight after a jump. Stay and build up; if it\'s still under '+lo+' next time, drop back.';
+   why='Below '+lo+' reps after a jump is normal. Stay at '+top+'kg; drop back if it happens again.';
   }
   /* On a cut, holding a weight is the goal: no reset (45-phase). */
   if(stalled(k,h)&&activeCut()) return stay('Holding '+top+'kg during the cut — that\'s the goal. Keep it there.');

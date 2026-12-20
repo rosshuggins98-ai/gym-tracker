@@ -21,16 +21,17 @@
 <div class="foot"><div class="inner"><button id="finishBtn" class="quiet" onclick="openSheet()">Finish workout</button></div></div>
 
 <div class="sheet-bg" id="sheetbg"><div class="sheet">
- <h4>Finish this session?</h4>
+ <h4 id="finishTitle">Finish this workout?</h4>
  <p>Every ticked set is saved, then the boxes clear for next time.</p>
  <div class="place" id="finishPlace"></div>
  <div class="finwarn" id="finishWarn"></div>
  <div class="place effort" id="finishEffort"></div>
- <div class="row"><button class="cancel" onclick="closeSheet()">Keep going</button><button class="confirm" id="finishSave" onclick="finishSave()">Save &amp; clear</button></div>
+ <div class="rateline" id="rateLine">Rate it first: how did it feel?</div>
+ <div class="row"><button class="cancel" onclick="closeSheet()">Keep going</button><button class="confirm" id="finishSave" onclick="finishSave()">Save workout</button></div>
 </div></div>
 
 <div class="sheet-bg" id="sumbg"><div class="sheet">
- <div class="msheet-top"><h4 id="sumTitle">Session done</h4><button class="close" onclick="closeSummary()">×</button></div>
+ <div class="msheet-top"><h4 id="sumTitle">Workout saved</h4><button class="close" onclick="closeSummary()">×</button></div>
  <div id="sumBody"></div>
  <div class="row" style="margin-top:14px"><button class="confirm" onclick="closeSummary()" style="flex:1">Done</button></div>
 </div></div>
@@ -51,7 +52,7 @@
 
 <div class="sheet-bg" id="swapbg"><div class="sheet">
  <div class="msheet-top"><h4 id="swapTitle">Swap</h4><button class="close" onclick="closeSwap()">×</button></div>
- <p class="small">Equipment busy? Pick an alternative. Each keeps its own weight history so charts stay honest.</p>
+ <p class="small">Kit busy? Pick another. Each keeps its own history.</p>
  <div class="optlist" id="swapList"></div></div></div>
 
 <div class="sheet-bg" id="platebg"><div class="sheet">
@@ -90,8 +91,8 @@
  <div class="msheet-top"><h4>Your data</h4><button class="close" onclick="closeData()">×</button></div>
  <p id="storeStatus" class="small"></p>
  <button class="dbtn" onclick="exportJSON()">Download full backup (.json)</button>
- <button class="dbtn" onclick="exportCSV()">Export history to spreadsheet (.csv)</button>
- <button class="dbtn" onclick="exportSetsCSV()">Export every set to spreadsheet (.csv)</button>
+ <button class="dbtn" onclick="exportCSV()">Export top sets (.csv)</button>
+ <button class="dbtn" onclick="exportSetsCSV()">Export every set (.csv)</button>
  <div class="exportout" id="exportOut"><textarea id="exportText" readonly></textarea>
   <div class="row"><button class="cancel" id="copyBtn" onclick="copyExport(this)">Copy text</button></div>
   <div class="note" id="exportNote"></div></div>

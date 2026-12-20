@@ -156,7 +156,7 @@ function card(it,d,idx){
   '<div class="footmore"'+(mo?'':' hidden')+'><button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
   (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
-  '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
+  '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':''):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
   ((it.extra||anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>')+'</div>';
  f.querySelector('.moref').addEventListener('click',()=>{ footOpen[exId]=!footOpen[exId]; render(); });
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
@@ -227,11 +227,12 @@ function statusRow(d){
  const n=PLACE==='home'&&d?d.items.filter(it=>swaps[it.ex]&&swaps[it.ex]!==gymSwaps[it.ex]).length:0;
  const other=Object.keys(PLACES).find(p=>p!==PLACE);
  c.innerHTML='<button class="schip place-chip" aria-label="Training at '+PLACES[PLACE]+'. Tap for '+PLACES[other]+'">'+PLACES[PLACE]+
-  (PLACE==='home'&&n?' · '+n+' swapped':'')+' <span aria-hidden="true">⇄</span></button>';
+  (PLACE==='home'&&n?' · '+n+' swaps':'')+' <span aria-hidden="true">⇄</span></button>';
  c.querySelector('.place-chip').addEventListener('click',async()=>{ await setPlace(other); render(); });
  const p=activeCut();
  if(p){ if(today()>p.end){ const cb=cutBar(); c.appendChild(cb); }
   else { const W=cutWeek(p), s=document.createElement('span'); s.className='schip cut';
-   s.textContent='Cut · week '+W.n+' of '+W.of+' · '+(p.sets||CUT_SETS)+' sets'; c.appendChild(s); } }
+   s.textContent='Cut · week '+W.n+' of '+W.of; c.appendChild(s);
+   const t=document.createElement('span'); t.className='slbl'; t.textContent=(p.sets||CUT_SETS)+' sets each. + Set adds one for today.'; c.appendChild(t); } }
  return c; }
 

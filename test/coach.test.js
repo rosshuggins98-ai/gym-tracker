@@ -15,7 +15,7 @@ test('coach: first set at the top of the range, floor held -> go up one jump; el
  const stay=app.coach('legext',it3('legext',12));
  assert.equal(stay.kind,'stay'); assert.equal(stay.w,65); deq(stay.reps,[11,10,9]);
  assert.equal(app.coachPill(stay),'Stay 65kg · beat 11·10·9');
- assert.match(stay.why,/First set: 11 reps\. Go up when it reaches 12/);
+ assert.match(stay.why,/First set 11 of 12, then up/);
  assert.equal(app.coachPill(up),'▲ Go 22kg');
 });
 
@@ -61,7 +61,7 @@ test('coach: under the floor once is normal after a jump; twice running at that 
  const it=it3('incline',10);
  set('hist',{incline:[{date:'2026-09-21',top:18,reps:11,sets:S(18,11,10,9)},{date:'2026-10-04',top:20.5,reps:7,sets:S(20.5,7,5,6)}]});
  const once=app.coach('incline',it);
- assert.equal(once.kind,'stay'); assert.match(once.why,/Under the 8-rep floor/);
+ assert.equal(once.kind,'stay'); assert.match(once.why,/Below 8 reps after a jump is normal\. Stay at \d/);
  app.hist.incline.push({date:'2026-10-08',top:20.5,reps:7,sets:S(20.5,7,6,6)});
  const twice=app.coach('incline',it);
  assert.equal(twice.kind,'down'); assert.equal(twice.w,18,'back to the weight used before, not a computed one');
