@@ -110,6 +110,11 @@ below.
 
 ## Done
 
+- 2026-12-20 `HASH`: **Design review batch 3 (workout screen).** Status line, place
+  chip, review banner, one-row warm-up, card ⋯ menus, one-line coach reason,
+  set row option A (44px-tall steppers, wider weight box), quiet Finish button.
+  Progress tabs still to do.
+
 - 2026-12-20 `9da1d19`: **Design review batch 2.** 44px tap targets for chips, toggles,
   footer and sheet buttons, close buttons, card icon buttons, editor steppers and sheet
   inputs; calendar days keep a 30px dot with a 44px tap area. Header buttons are 40px

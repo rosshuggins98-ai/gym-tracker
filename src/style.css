@@ -448,3 +448,62 @@
 .cd::before{content:'';position:absolute;inset:-7px}
 .sheet input:not([type=checkbox]):not([type=radio]),.sheet select,.sheet textarea{min-height:44px}
 .erow .en small b{display:inline}
+/* ===== Design review batch 3 (2026-12-20): decluttered workout screen ===== */
+.pmeta{margin:10px 2px 6px}
+.pmeta .weekgoal{margin:0;font-size:12px;cursor:pointer}
+.pmeta #pcount{color:var(--text)}
+.progress{margin:0 2px 8px}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 2px 10px}
+.schip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--edge);background:var(--card);color:var(--text);
+ font-family:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+button.schip{cursor:pointer} .schip span{color:var(--muted)}
+.schip.cut{background:var(--card2);color:var(--muted);border-color:var(--line)}
+.status .cutbar{margin:0;flex-basis:100%}
+.mbanner{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;margin:0 0 10px;border-radius:12px;
+ background:var(--card);border:1px solid var(--accent);font-size:14px;cursor:pointer}
+.mbanner span{flex:1} .mbanner em{font-style:normal;color:var(--done);font-weight:700}
+.mbanner i{font-style:normal;font-size:20px;color:var(--muted)}
+.warm.wrow{margin:0 0 12px;padding:4px 6px 4px 14px;min-height:56px;border-radius:12px}
+.warm.wrow .wt{cursor:pointer;min-width:0}
+.warm.wrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warm.wrow.open small{white-space:normal}
+.warm.wrow.on b{color:var(--done)}
+.ex-head{padding:14px 10px 8px 14px}
+.exbtns{flex-direction:row}
+.ibtn.moreb{font-size:18px;font-weight:800;color:var(--muted)}
+.ibtn.on{border-color:var(--accent)}
+.headmore{display:flex;gap:8px;padding:0 10px 8px 14px}
+.headmore[hidden]{display:none}
+.headmore button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--card2);color:var(--text);
+ font-family:inherit;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.headmore svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.coachwhy{cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.coachwhy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coachwhy span+span{display:none}
+.coachwhy.open span{white-space:normal} .coachwhy.open span+span{display:block}
+.coachwhy:not(.open) span:first-child::after{content:''}
+/* set row, option A: one line, steppers 44 tall */
+.colhead,.set{grid-template-columns:26px 1fr 1fr 48px;gap:6px}
+.set{padding:5px 8px}
+.colhead{padding:0 8px 4px}
+.set .idx{align-items:center}
+.fstep{gap:3px}
+.stepbtn{width:32px;height:44px;font-size:17px}
+.field input{height:44px;padding:0;font-size:15px}
+.field input.long{font-size:13px}
+.tick{width:48px;height:48px}
+.setfoot{padding:4px 10px 12px}
+.footmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}
+.footmore[hidden]{display:none}
+.setfoot .moref.on{border-color:var(--accent)}
+/* finish: quiet until a set is ticked */
+.foot button.quiet{background:var(--bg);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.foot button{text-transform:none;letter-spacing:0;font-size:15px}
+.sets{padding:0 4px 8px}
+.colhead,.set{gap:4px}
+.set{padding:5px 4px}
+.colhead{padding:0 4px 4px}
+.stepbtn{width:30px}
+.ex-head>div:first-child{flex:1;min-width:0}
+.footmore .hint{flex-basis:100%;order:9}
+.coachwhy{min-width:0;width:100%}

@@ -439,6 +439,15 @@ New module: pick a free number, end the file with a newline.
 - **Swapping mid-workout** (`refillAfterSwap`, 64-swap, 2026-12-20): sets not
   yet touched take the new exercise's target weight and last reps. Ticked,
   typed or stepped sets, warm-up rows and max rows keep theirs.
+- **Workout screen layout** (design review batch 3, 2026-12-20, Ross chose
+  set row option A): the header shows one status line (this week, Saved, sets
+  done); `statusRow()` holds the place chip (one tap switches gym/home) and the
+  cut; the monthly review is a banner until tapped (`monthOpen`); the warm-up is
+  one row. Each card shows swap, chart and ⋯ (tips, plates), the coach's reason
+  on one line that expands on tap, and + Set with the rest under ⋯ More. The
+  set row is one line with 30×44 steppers; the rep range lives in the header
+  pill. Finish is an outline until a set is ticked. `headOpen`, `footOpen`,
+  `whyOpen`, `warmOpen`, `monthOpen` are UI state, never stored.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".

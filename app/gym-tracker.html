@@ -461,6 +461,65 @@
 .cd::before{content:'';position:absolute;inset:-7px}
 .sheet input:not([type=checkbox]):not([type=radio]),.sheet select,.sheet textarea{min-height:44px}
 .erow .en small b{display:inline}
+/* ===== Design review batch 3 (2026-12-20): decluttered workout screen ===== */
+.pmeta{margin:10px 2px 6px}
+.pmeta .weekgoal{margin:0;font-size:12px;cursor:pointer}
+.pmeta #pcount{color:var(--text)}
+.progress{margin:0 2px 8px}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 2px 10px}
+.schip{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--edge);background:var(--card);color:var(--text);
+ font-family:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+button.schip{cursor:pointer} .schip span{color:var(--muted)}
+.schip.cut{background:var(--card2);color:var(--muted);border-color:var(--line)}
+.status .cutbar{margin:0;flex-basis:100%}
+.mbanner{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;margin:0 0 10px;border-radius:12px;
+ background:var(--card);border:1px solid var(--accent);font-size:14px;cursor:pointer}
+.mbanner span{flex:1} .mbanner em{font-style:normal;color:var(--done);font-weight:700}
+.mbanner i{font-style:normal;font-size:20px;color:var(--muted)}
+.warm.wrow{margin:0 0 12px;padding:4px 6px 4px 14px;min-height:56px;border-radius:12px}
+.warm.wrow .wt{cursor:pointer;min-width:0}
+.warm.wrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warm.wrow.open small{white-space:normal}
+.warm.wrow.on b{color:var(--done)}
+.ex-head{padding:14px 10px 8px 14px}
+.exbtns{flex-direction:row}
+.ibtn.moreb{font-size:18px;font-weight:800;color:var(--muted)}
+.ibtn.on{border-color:var(--accent)}
+.headmore{display:flex;gap:8px;padding:0 10px 8px 14px}
+.headmore[hidden]{display:none}
+.headmore button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--card2);color:var(--text);
+ font-family:inherit;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.headmore svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.coachwhy{cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.coachwhy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coachwhy span+span{display:none}
+.coachwhy.open span{white-space:normal} .coachwhy.open span+span{display:block}
+.coachwhy:not(.open) span:first-child::after{content:''}
+/* set row, option A: one line, steppers 44 tall */
+.colhead,.set{grid-template-columns:26px 1fr 1fr 48px;gap:6px}
+.set{padding:5px 8px}
+.colhead{padding:0 8px 4px}
+.set .idx{align-items:center}
+.fstep{gap:3px}
+.stepbtn{width:32px;height:44px;font-size:17px}
+.field input{height:44px;padding:0;font-size:15px}
+.field input.long{font-size:13px}
+.tick{width:48px;height:48px}
+.setfoot{padding:4px 10px 12px}
+.footmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}
+.footmore[hidden]{display:none}
+.setfoot .moref.on{border-color:var(--accent)}
+/* finish: quiet until a set is ticked */
+.foot button.quiet{background:var(--bg);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.foot button{text-transform:none;letter-spacing:0;font-size:15px}
+.sets{padding:0 4px 8px}
+.colhead,.set{gap:4px}
+.set{padding:5px 4px}
+.colhead{padding:0 4px 4px}
+.stepbtn{width:30px}
+.ex-head>div:first-child{flex:1;min-width:0}
+.footmore .hint{flex-basis:100%;order:9}
+.coachwhy{min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -473,9 +532,8 @@
    <button class="hbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme"></button></div>
   <div class="tmeta"><span class="pill reps" id="buildBadge"></span><span class="sub" id="weekTag"></span></div>
   <div class="toggle" id="dayToggle"></div>
-  <div class="weekgoal" id="weekGoal" title="Tap to change your weekly target"></div>
+  <div class="pmeta"><span class="weekgoal" id="weekGoal" title="Tap to change your weekly target"></span><span class="saved" id="savedTag">Saved</span><span id="pcount">0 / 0 sets</span></div>
   <div class="progress"><i id="bar"></i></div>
-  <div class="pmeta"><span id="pcount">0 / 0 sets</span><span class="saved" id="savedTag">Saved</span><span id="plabel"></span></div>
   <div class="banner" id="storeWarn"><b>Opened as a local file.</b> Chrome blocks proper saving here, so this session is kept in the address bar &mdash; it survives a refresh but not closing the tab. Serve it over http:// to fix it.</div>
  </header>
  <main id="app"><div class="loading">Loading…</div></main>
@@ -483,7 +541,7 @@
 <div class="rest" id="rest"><span class="rt" id="restT">1:00</span><span class="rl" id="restL">Rest</span>
  <button onclick="restAdd(30)">+30s</button><button onclick="restStop()">Done</button></div>
 <div class="pbtoast" id="pbToast">🎉 New PB!</div>
-<div class="foot"><div class="inner"><button onclick="openSheet()">Finish &amp; start new session</button></div></div>
+<div class="foot"><div class="inner"><button id="finishBtn" class="quiet" onclick="openSheet()">Finish workout</button></div></div>
 
 <div class="sheet-bg" id="sheetbg"><div class="sheet">
  <h4>Finish this session?</h4>
@@ -794,7 +852,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-20c";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-20d";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -1344,28 +1402,27 @@ function render(){
  enterPlace(); applyAccent(); renderTabs();
  const d=day(ACTIVE);
  if(applyTargets(d)) queueSave();   /* start at the coach's target (58-coach) */
- document.getElementById('plabel').textContent=setCount(d)+' sets planned';
  const wk=workoutsThisWeek(), streak=weekStreak();
  document.getElementById('weekTag').textContent='Week '+weekNo();
  const wg=document.getElementById('weekGoal'), hit=wk>=WEEKTARGET;
  wg.innerHTML=(streak?'<span class="streak">🔥 '+streak+'-week streak</span>':'')+
-  '<span class="'+(hit?'hit':'')+'">'+wk+' of '+WEEKTARGET+' this week'+(hit?' — hit ✓':'')+'</span>';
+  '<span class="'+(hit?'hit':'')+'">'+wk+' of '+WEEKTARGET+' this week'+(hit?' ✓':'')+'</span>';
  wg.onclick=async()=>{ const opts=[2,3,4,5,6]; WEEKTARGET=opts[(opts.indexOf(WEEKTARGET)+1)%opts.length];
   await Store.set('gt4_weektarget',WEEKTARGET); render(); };
  const app=document.getElementById('app'); app.innerHTML='';
- app.appendChild(placeBar(d));
- const cb=cutBar(); if(cb) app.appendChild(cb);
+ app.appendChild(statusRow(d));
  /* one card at a time: a workout left unsaved on an earlier day first, then
     last month's review, then the weekly check-in */
  const ck=staleCard()||monthCard()||checkinCard(); if(ck) app.appendChild(ck);
  const td=todoStrip(d); if(td) app.appendChild(td);
  if(d.warm){
-  const w=document.createElement('div'); w.className='warm'+(warmDone[d.id]===today()?' on':'');
-  w.innerHTML='<div class="wt"><b>Warm up first</b><small>'+d.warm+'</small></div>'+
+  const wd=warmDone[d.id]===today(), w=document.createElement('div'); w.className='warm wrow'+(wd?' on':'')+(warmOpen?' open':'');
+  w.innerHTML='<div class="wt"><b>'+(wd?'Warm-up done':'Warm up first')+'</b>'+(wd?'':'<small>'+d.warm+'</small>')+'</div>'+
    '<button class="tick'+(warmDone[d.id]===today()?' on':'')+'" aria-label="Warm-up done" aria-pressed="'+(warmDone[d.id]===today())+'">'+I.tick+'</button>';
   w.querySelector('.tick').addEventListener('click',()=>{
    if(warmDone[d.id]===today()) delete warmDone[d.id]; else warmDone[d.id]=today();
    Store.set('gt4_warm',warmDone); render(); });
+  w.querySelector('.wt').addEventListener('click',()=>{ warmOpen=!warmOpen; w.classList.toggle('open',warmOpen); });
   app.appendChild(w);
  }
  const head=document.createElement('div'); head.className='area';
@@ -1394,16 +1451,19 @@ function card(it,d,idx){
  if(role==='first'){ const sb=document.createElement('div'); sb.className='ssbar'; sb.textContent='Superset'; c.appendChild(sb); }
  const h=document.createElement('div'); h.className='ex-head';
  h.innerHTML='<div><div class="name">'+name+'</div>'+notePreview+'<div class="meta"></div></div><div class="exbtns">'+
-  '<button class="ibtn infob" aria-label="Exercise tips">'+I.info+'</button>'+
   '<button class="ibtn swapb'+(alt?' on':'')+'" aria-label="Swap exercise">'+I.swap+'</button>'+
   '<button class="ibtn chartb" aria-label="Chart">'+I.chart+'</button>'+
-  '<button class="ibtn plateb" aria-label="Plates">'+I.plate+'</button></div>';
+  '<button class="ibtn moreb'+(headOpen[exId]?' on':'')+'" aria-label="Tips and plates" aria-expanded="'+!!headOpen[exId]+'">⋯</button></div>';
  c.appendChild(h);
+ const hm=document.createElement('div'); hm.className='headmore'; hm.hidden=!headOpen[exId];
+ hm.innerHTML='<button class="infob">'+I.info+' Tips</button><button class="plateb">'+I.plate+' Plates</button>';
+ c.appendChild(hm);
+ h.querySelector('.moreb').addEventListener('click',()=>{ headOpen[exId]=!headOpen[exId]; render(); });
  if(noteText) h.querySelector('.exnote').addEventListener('click',()=>openCue(exId));
- h.querySelector('.infob').addEventListener('click',()=>openCue(exId));
+ hm.querySelector('.infob').addEventListener('click',()=>openCue(exId));
  h.querySelector('.swapb').addEventListener('click',()=>openSwap(exId));
  h.querySelector('.chartb').addEventListener('click',()=>openChart(exId,d.id));
- h.querySelector('.plateb').addEventListener('click',()=>openPlates(exId,d.id));
+ hm.querySelector('.plateb').addEventListener('click',()=>openPlates(exId,d.id));
  const s=document.createElement('div'); s.className='sets';
  const ch=document.createElement('div'); ch.className='colhead';
  ch.innerHTML='<div>Set</div><div>Weight</div><div>Reps</div><div></div>'; s.appendChild(ch);
@@ -1418,7 +1478,7 @@ function card(it,d,idx){
   const lw=isW?warmLast(d.id,exId,ri,'w'):isM?tw:lastW(d.id,exId,ri), lt=lw!==null?(isM?'last test ':'last ')+'<b>'+lw+'</b>':'';
   const typLbl=isW?'':({warm:'warm',amrap:'fail',drop:'drop',max:isM?'':'max'})[x.t]||'', sn=isW?'Warm-up set':isM?'Max test':'Set '+(i+1);
   const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(x.t==='max'?' maxt':'')+(repsUnconfirmed(x)?' unconf':'');
-  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+(isW||isM?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
+  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+
    (typLbl?'<small class="typ '+(isW?'warm':x.t)+'">'+typLbl+'</small>':'')+'</div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="w" data-d="-'+stepW+'">&minus;</button>'+
@@ -1475,12 +1535,15 @@ function card(it,d,idx){
  const canRm=it.sets>1&&!lastSetUsed(d.id,exId,wu+it.sets);
  const wa=cur[d.id]&&cur[d.id][exId], canRmW=wu>0&&!(wa&&wa[wu-1]&&wa[wu-1].done);
  const cut=activeCut(), cutRm=cut&&it.cutAdd>0&&!cutLastTouched(d.id,it);
- f.innerHTML='<button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button><button class="ads">+ Set</button>'+
+ const mo=!!footOpen[exId];
+ f.innerHTML='<button class="ads">+ Set</button><button class="moref'+(mo?' on':'')+'" aria-expanded="'+mo+'">⋯ More</button>'+
+  (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):'')+
+  '<div class="footmore"'+(mo?'':' hidden')+'><button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
   (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
   '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
-  (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):
-   (anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>');
+  ((it.extra||anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>')+'</div>';
+ f.querySelector('.moref').addEventListener('click',()=>{ footOpen[exId]=!footOpen[exId]; render(); });
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
  if(ads) ads.addEventListener('click',()=>{ const n0=repsFor(it).length;
   if(cut){ if(!cutAddSet(it)) return; } else addSet(it);
@@ -1523,9 +1586,10 @@ function pills(c,it,d){
  if(co) h+='<span class="pill coach '+co.kind+'">'+coachPill(co)+'</span>';
  const pb=pbCheck(d.id,exId,k);
  if(pb) h+='<span class="pill pb">'+I.tick+(pb.kind==='weight'?'PB weight':pb.kind==='reps'?'PB reps':pb.kind==='range'?'PB for '+pb.n+'+ reps':'First log')+'</span>';
- if(co&&co.why) h+='<div class="coachwhy">'+co.why+'</div>';
- const sj=sinceJumpTxt(k); if(sj) h+='<div class="coachwhy sincejump">'+sj+'</div>';
+ const sj=sinceJumpTxt(k), wy=[co&&co.why,sj].filter(Boolean);
+ if(wy.length) h+='<div class="coachwhy'+(whyOpen[k]?' open':'')+'" role="button" aria-expanded="'+!!whyOpen[k]+'">'+wy.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  const m=c.querySelector('.meta'); m.innerHTML=h;
+ const cw=m.querySelector('.coachwhy'); if(cw) cw.addEventListener('click',()=>{ whyOpen[k]=!whyOpen[k]; cw.classList.toggle('open',!!whyOpen[k]); cw.setAttribute('aria-expanded',String(!!whyOpen[k])); });
  const cp=m.querySelector('.pill.coach');
  if(cp&&co&&(co.kind==='up'||co.kind==='stall'||co.kind==='down')) cp.addEventListener('click',()=>applyCoach(d,it,co.w));
 }
@@ -1536,7 +1600,25 @@ function updateProgress(){
  d.items.forEach(it=>{ if(!it.skip){ const wu=wuOf(it); repsFor(it).forEach((_,i)=>{ const a=cur[d.id]&&cur[d.id][it.ex]; if(a&&a[wu+i]&&a[wu+i].done)n++; }); } });
  document.getElementById('bar').style.width=total?(n/total*100)+'%':'0%';
  document.getElementById('pcount').textContent=n+' / '+total+' sets';
+ const fb=document.getElementById('finishBtn'), any=Object.keys(cur[d.id]||{}).some(x=>Array.isArray(cur[d.id][x])&&cur[d.id][x].some(y=>y&&y.done));
+ if(fb) fb.classList.toggle('quiet',!any);
 }
+/* Design review batch 3 (2026-12-20): menus and expanded lines stay as left
+   across re-renders. UI state only, never stored. */
+let headOpen={}, footOpen={}, whyOpen={}, warmOpen=false, monthOpen=false;
+/* One row under the header: where you're training (tap to switch) and the cut. */
+function statusRow(d){
+ const c=document.createElement('div'); c.className='status';
+ const n=PLACE==='home'&&d?d.items.filter(it=>swaps[it.ex]&&swaps[it.ex]!==gymSwaps[it.ex]).length:0;
+ const other=Object.keys(PLACES).find(p=>p!==PLACE);
+ c.innerHTML='<button class="schip place-chip" aria-label="Training at '+PLACES[PLACE]+'. Tap for '+PLACES[other]+'">'+PLACES[PLACE]+
+  (PLACE==='home'&&n?' · '+n+' swapped':'')+' <span aria-hidden="true">⇄</span></button>';
+ c.querySelector('.place-chip').addEventListener('click',async()=>{ await setPlace(other); render(); });
+ const p=activeCut();
+ if(p){ if(today()>p.end){ const cb=cutBar(); c.appendChild(cb); }
+  else { const W=cutWeek(p), s=document.createElement('span'); s.className='schip cut';
+   s.textContent='Cut · week '+W.n+' of '+W.of+' · '+(p.sets||CUT_SETS)+' sets'; c.appendChild(s); } }
+ return c; }
 
 /* ============ REST TIMER ============ */
 let restEnd=0, restIv=null;
@@ -3060,7 +3142,11 @@ function monthBody(R){
 /* The workout screen's card for last month, or null. */
 function monthCard(){ const ym=lastMonthYM(); if(monthSeen===ym) return null;
  const R=monthReport(ym); if(!R.sessions) return null;
- const c=document.createElement('div'); c.className='checkin month';
+ const c=document.createElement('div');
+ if(!monthOpen){ c.className='mbanner'; c.setAttribute('role','button');
+  c.innerHTML='<span><b>'+R.name+' in review</b>'+(R.pbs?' · <em>'+R.pbs+' PB'+(R.pbs===1?'':'s')+'</em>':'')+'</span><i aria-hidden="true">›</i>';
+  c.addEventListener('click',()=>{ monthOpen=true; render(); }); return c; }
+ c.className='checkin month';
  c.innerHTML='<div class="ck-head"><b>'+R.name+' in review</b><button class="ck-ok">Got it</button></div>'+monthBody(R);
  c.querySelector('.ck-ok').addEventListener('click',async()=>{ monthSeen=ym; await Store.set('gt4_monthseen',ym); render(); });
  return c; }

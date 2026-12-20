@@ -123,7 +123,11 @@ function monthBody(R){
 /* The workout screen's card for last month, or null. */
 function monthCard(){ const ym=lastMonthYM(); if(monthSeen===ym) return null;
  const R=monthReport(ym); if(!R.sessions) return null;
- const c=document.createElement('div'); c.className='checkin month';
+ const c=document.createElement('div');
+ if(!monthOpen){ c.className='mbanner'; c.setAttribute('role','button');
+  c.innerHTML='<span><b>'+R.name+' in review</b>'+(R.pbs?' · <em>'+R.pbs+' PB'+(R.pbs===1?'':'s')+'</em>':'')+'</span><i aria-hidden="true">›</i>';
+  c.addEventListener('click',()=>{ monthOpen=true; render(); }); return c; }
+ c.className='checkin month';
  c.innerHTML='<div class="ck-head"><b>'+R.name+' in review</b><button class="ck-ok">Got it</button></div>'+monthBody(R);
  c.querySelector('.ck-ok').addEventListener('click',async()=>{ monthSeen=ym; await Store.set('gt4_monthseen',ym); render(); });
  return c; }
