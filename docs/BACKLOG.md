@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Design review batch 4a: copy.** Finish sheet ("Finish Workout A?",
+- 2026-12-20 `4e094d7`: **Design review batch 4a: copy.** Finish sheet ("Finish Workout A?",
   Where:, Save workout with "Rate it first"), "Workout saved" summary, cut hint once
   in the status row, shorter coach lines, swap intro, max-test buttons, export
   labels, "Est. max".
