@@ -26,7 +26,7 @@ function summarise(d){
 }
 function showSummary(S){
  const body=document.getElementById('sumBody'); if(!body) return;
- document.getElementById('sumTitle').textContent=S.pbs.length?'Session done — '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Session done';
+ document.getElementById('sumTitle').textContent=S.pbs.length?'Workout saved · '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Workout saved';
  const dv=S.prevVol&&!S.addon?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
  let h='<div class="note" style="margin-top:0">'+S.day+' · '+shortDate(S.date)+'</div>'+
   (S.addon?'<div class="note" style="margin-top:0">Added to '+shortDate(S.date)+'\'s session: one day, one rating.</div>':'')+

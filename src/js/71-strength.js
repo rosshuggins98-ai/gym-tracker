@@ -127,7 +127,7 @@ function benchBody(){
  let h=sexBtns+'<div class="stdlv"><b>'+lv+'</b>'+(L.next!==null?'<span>'+L.next+'kg to '+STD_LEVELS[L.level+1]+'</span>':'')+'</div>'+
   '<div class="stdbar"><i style="width:'+pos(B.e1)+'%"></i>'+L.std.map((v,i)=>'<em style="left:'+pos(v)+'%" title="'+STD_LEVELS[i]+'"></em>').join('')+'</div>'+
   '<div class="stdticks">'+L.std.map((v,i)=>'<span style="left:'+pos(v)+'%">'+STD_LEVELS[i][0]+'</span>').join('')+'</div>';
- h+='<div class="note">Est. barbell max <b>'+B.e1+'kg</b> at '+bw.kg+'kg bodyweight, from '+setTxt(B.set)+' on '+shortDate(B.date)+
+ h+='<div class="note">Est. max (barbell) <b>'+B.e1+'kg</b> at '+bw.kg+'kg bodyweight, from '+setTxt(B.set)+' on '+shortDate(B.date)+
   (B.from==='dbbench'?' with dumbbells (per hand). Converted on the rule of thumb that two dumbbells press about 80% of a barbell, so treat it as a rough guide.':'.')+
   ' Levels for '+(profile.sex==='male'?'men':'women')+': Beginner '+L.std[0]+', Novice '+L.std[1]+', Intermediate '+L.std[2]+', Advanced '+L.std[3]+', Elite '+L.std[4]+'kg. '+FV_CREDIT+'.</div>';
  return h; }

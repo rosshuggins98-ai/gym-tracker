@@ -514,3 +514,6 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 .ptabs button.on{background:var(--accent);color:var(--onfill)}
 .ptab[hidden]{display:none}
 .ptabs{box-shadow:0 -40px 0 12px var(--card)}
+.rateline{font-size:13px;font-weight:700;color:var(--warn);margin:2px 2px 10px}
+.status .slbl{font-size:12px;color:var(--muted);font-weight:600}
+.status .slbl{flex-basis:100%}

@@ -7,6 +7,7 @@ let FIN_DAY=null;
 function openSheet(dId){ applyAccent();
  FIN_DAY=(typeof dId==='string'&&PLAN.days.some(x=>x.id===dId))?dId:ACTIVE;
  const d=day(FIN_DAY), stale=sessionDate(FIN_DAY)<today();
+ document.getElementById('finishTitle').textContent='Finish '+d.name+(stale?' from '+shortDate(sessionDate(FIN_DAY)):'')+'?';
  const w=finishChecks(d), el=document.getElementById('finishWarn');
  el.innerHTML=w.length?'<b>Worth a look before saving:</b>'+w.map(x=>'<div>'+x+'</div>').join(''):'';
  el.style.display=w.length?'block':'none';
@@ -18,7 +19,8 @@ function openSheet(dId){ applyAccent();
  document.getElementById('sheetbg').classList.add('show'); }
 function canSave(dId){ return !!effortOf(sessionDate(dId)); }
 function finishReady(){ const b=document.getElementById('finishSave'), ok=canSave(FIN_DAY||ACTIVE);
- b.disabled=!ok; b.textContent=ok?'Save & clear':'Pick how it felt to save'; }
+ b.disabled=!ok; b.textContent='Save workout';
+ const rl=document.getElementById('rateLine'); if(rl) rl.style.display=ok?'none':''; }
 async function finishSave(){ const id=FIN_DAY||ACTIVE; if(!canSave(id)){ finishReady(); return; }
  FIN_DAY=null; await doNewSession(id); }
 /* Things that usually mean a mis-log, listed on the finish sheet (never
@@ -39,8 +41,8 @@ function finishChecks(d){ const out=[]; let untyped=0;
 /* Last chance to say where this was, since the place stays on whatever was
    picked last time. */
 function finishPlace(){ const el=document.getElementById('finishPlace');
- el.innerHTML='<span class="lbl">Saving as a</span>'+Object.keys(PLACES).map(p=>
-  '<button data-p="'+p+'"'+(p===PLACE?' class="on"':'')+'>'+PLACES[p]+'</button>').join('')+'<span class="lbl">session</span>';
+ el.innerHTML='<span class="lbl">Where:</span>'+Object.keys(PLACES).map(p=>
+  '<button data-p="'+p+'"'+(p===PLACE?' class="on"':'')+'>'+PLACES[p]+'</button>').join('');
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{ await setPlace(b.dataset.p); finishPlace(); render(); })); }
 function closeSheet(){ document.getElementById('sheetbg').classList.remove('show'); }
 document.getElementById('sheetbg').addEventListener('click',e=>{ if(e.target.id==='sheetbg')closeSheet(); });

@@ -527,6 +527,9 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 .ptabs button.on{background:var(--accent);color:var(--onfill)}
 .ptab[hidden]{display:none}
 .ptabs{box-shadow:0 -40px 0 12px var(--card)}
+.rateline{font-size:13px;font-weight:700;color:var(--warn);margin:2px 2px 10px}
+.status .slbl{font-size:12px;color:var(--muted);font-weight:600}
+.status .slbl{flex-basis:100%}
 </style>
 </head>
 <body>
@@ -551,16 +554,17 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 <div class="foot"><div class="inner"><button id="finishBtn" class="quiet" onclick="openSheet()">Finish workout</button></div></div>
 
 <div class="sheet-bg" id="sheetbg"><div class="sheet">
- <h4>Finish this session?</h4>
+ <h4 id="finishTitle">Finish this workout?</h4>
  <p>Every ticked set is saved, then the boxes clear for next time.</p>
  <div class="place" id="finishPlace"></div>
  <div class="finwarn" id="finishWarn"></div>
  <div class="place effort" id="finishEffort"></div>
- <div class="row"><button class="cancel" onclick="closeSheet()">Keep going</button><button class="confirm" id="finishSave" onclick="finishSave()">Save &amp; clear</button></div>
+ <div class="rateline" id="rateLine">Rate it first: how did it feel?</div>
+ <div class="row"><button class="cancel" onclick="closeSheet()">Keep going</button><button class="confirm" id="finishSave" onclick="finishSave()">Save workout</button></div>
 </div></div>
 
 <div class="sheet-bg" id="sumbg"><div class="sheet">
- <div class="msheet-top"><h4 id="sumTitle">Session done</h4><button class="close" onclick="closeSummary()">×</button></div>
+ <div class="msheet-top"><h4 id="sumTitle">Workout saved</h4><button class="close" onclick="closeSummary()">×</button></div>
  <div id="sumBody"></div>
  <div class="row" style="margin-top:14px"><button class="confirm" onclick="closeSummary()" style="flex:1">Done</button></div>
 </div></div>
@@ -581,7 +585,7 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 
 <div class="sheet-bg" id="swapbg"><div class="sheet">
  <div class="msheet-top"><h4 id="swapTitle">Swap</h4><button class="close" onclick="closeSwap()">×</button></div>
- <p class="small">Equipment busy? Pick an alternative. Each keeps its own weight history so charts stay honest.</p>
+ <p class="small">Kit busy? Pick another. Each keeps its own history.</p>
  <div class="optlist" id="swapList"></div></div></div>
 
 <div class="sheet-bg" id="platebg"><div class="sheet">
@@ -620,8 +624,8 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
  <div class="msheet-top"><h4>Your data</h4><button class="close" onclick="closeData()">×</button></div>
  <p id="storeStatus" class="small"></p>
  <button class="dbtn" onclick="exportJSON()">Download full backup (.json)</button>
- <button class="dbtn" onclick="exportCSV()">Export history to spreadsheet (.csv)</button>
- <button class="dbtn" onclick="exportSetsCSV()">Export every set to spreadsheet (.csv)</button>
+ <button class="dbtn" onclick="exportCSV()">Export top sets (.csv)</button>
+ <button class="dbtn" onclick="exportSetsCSV()">Export every set (.csv)</button>
  <div class="exportout" id="exportOut"><textarea id="exportText" readonly></textarea>
   <div class="row"><button class="cancel" id="copyBtn" onclick="copyExport(this)">Copy text</button></div>
   <div class="note" id="exportNote"></div></div>
@@ -859,7 +863,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-20e";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-20f";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -1380,7 +1384,7 @@ function pastTestsCard(){ const P=pastTests(); if(!P.length||testsSeen===P.lengt
  return '<div class="ptests" id="ptests"><h5>Max tests in your history?</h5>'+
   '<div class="note">These sets are 1–3 reps and much heavier than your working sets that day. Mark them as max tests so the coach stops using them for your next weights. They still count as records.</div>'+
   P.map((c,i)=>'<label class="ptrow"><input type="checkbox" data-i="'+i+'" checked><span>'+escHTML(keyName(c.k))+'</span><b>'+c.w+'kg × '+c.r+'</b><small>'+shortDate(c.date)+' · sets of 5+ at '+c.base+'kg</small></label>').join('')+
-  '<div class="ptbtns"><button class="dbtn" id="ptMark">Mark ticked as max tests</button><button class="mini" id="ptHide">Not tests</button></div></div>'; }
+  '<div class="ptbtns"><button class="dbtn" id="ptMark">Mark as max tests</button><button class="mini" id="ptHide">None of these</button></div></div>'; }
 function wirePastTests(rerender){ const box=document.getElementById('ptests'); if(!box) return; const P=pastTests();
  box.querySelector('#ptMark').addEventListener('click',async()=>{
   const pick=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked).map(x=>P[+x.dataset.i]);
@@ -1548,7 +1552,7 @@ function card(it,d,idx){
   '<div class="footmore"'+(mo?'':' hidden')+'><button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
   (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
-  '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
+  '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':''):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
   ((it.extra||anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>')+'</div>';
  f.querySelector('.moref').addEventListener('click',()=>{ footOpen[exId]=!footOpen[exId]; render(); });
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
@@ -1619,12 +1623,13 @@ function statusRow(d){
  const n=PLACE==='home'&&d?d.items.filter(it=>swaps[it.ex]&&swaps[it.ex]!==gymSwaps[it.ex]).length:0;
  const other=Object.keys(PLACES).find(p=>p!==PLACE);
  c.innerHTML='<button class="schip place-chip" aria-label="Training at '+PLACES[PLACE]+'. Tap for '+PLACES[other]+'">'+PLACES[PLACE]+
-  (PLACE==='home'&&n?' · '+n+' swapped':'')+' <span aria-hidden="true">⇄</span></button>';
+  (PLACE==='home'&&n?' · '+n+' swaps':'')+' <span aria-hidden="true">⇄</span></button>';
  c.querySelector('.place-chip').addEventListener('click',async()=>{ await setPlace(other); render(); });
  const p=activeCut();
  if(p){ if(today()>p.end){ const cb=cutBar(); c.appendChild(cb); }
   else { const W=cutWeek(p), s=document.createElement('span'); s.className='schip cut';
-   s.textContent='Cut · week '+W.n+' of '+W.of+' · '+(p.sets||CUT_SETS)+' sets'; c.appendChild(s); } }
+   s.textContent='Cut · week '+W.n+' of '+W.of; c.appendChild(s);
+   const t=document.createElement('span'); t.className='slbl'; t.textContent=(p.sets||CUT_SETS)+' sets each. + Set adds one for today.'; c.appendChild(t); } }
  return c; }
 
 /* ============ REST TIMER ============ */
@@ -1906,7 +1911,7 @@ function coachOn(k,it,h){
    why='Only '+use.length+' of '+need+' sets at '+top+'kg'+(lighter?' (one was '+lighter.w+'kg)':'')+' — '+(need===2?'both':'all '+need)+' need to be at '+top+'kg.';
    if(J.sets[0].w<top) why+=' If that lighter set was a warm-up, tap its number to mark it.';
   }
-  else if(first<hi) why='First set: '+first+' reps. Go up when it reaches '+hi+(low.length?', with every set at '+lo+'+':'')+'.';
+  else if(first<hi) why='First set '+first+' of '+hi+', then up'+(low.length?' (every set '+lo+'+)':'')+'.';
   else if(low.length) why='A set dropped to '+low[0].r+' — every set needs '+lo+'+ before going up.';
   else hit=true;
  } else {
@@ -1932,7 +1937,7 @@ function coachOn(k,it,h){
     const w=before!=null?before:r25(top-inc);
     if(w>0) return Object.assign(base,{kind:'down',w,why:'Under '+lo+' reps at '+top+'kg two sessions running — go back to '+w+'kg and build up to '+hi+'.'});
    }
-   why='Under the '+lo+'-rep floor — normal straight after a jump. Stay and build up; if it\'s still under '+lo+' next time, drop back.';
+   why='Below '+lo+' reps after a jump is normal. Stay at '+top+'kg; drop back if it happens again.';
   }
   /* On a cut, holding a weight is the goal: no reset (45-phase). */
   if(stalled(k,h)&&activeCut()) return stay('Holding '+top+'kg during the cut — that\'s the goal. Keep it there.');
@@ -2862,7 +2867,7 @@ function chartEntries(k,span){ const from=chartFrom(span);
    What the line shows. Top set is the default (the measure Ross chose); a
    bodyweight lift has no weight to chart, so it shows reps. The choice holds
    for the session, like the range. */
-const CHART_METRICS=[{id:'top',lbl:'Top set',unit:'kg'},{id:'e1rm',lbl:'Est. 1RM',unit:'kg'},
+const CHART_METRICS=[{id:'top',lbl:'Top set',unit:'kg'},{id:'e1rm',lbl:'Est. max',unit:'kg'},
  {id:'vol',lbl:'Volume',unit:'kg'},{id:'reps',lbl:'Reps',unit:'reps'}];
 let chartMetric='top';
 /* Reps only: a zero weight jump means bodyweight (incFor), and so does a lift
@@ -3446,7 +3451,7 @@ function benchBody(){
  let h=sexBtns+'<div class="stdlv"><b>'+lv+'</b>'+(L.next!==null?'<span>'+L.next+'kg to '+STD_LEVELS[L.level+1]+'</span>':'')+'</div>'+
   '<div class="stdbar"><i style="width:'+pos(B.e1)+'%"></i>'+L.std.map((v,i)=>'<em style="left:'+pos(v)+'%" title="'+STD_LEVELS[i]+'"></em>').join('')+'</div>'+
   '<div class="stdticks">'+L.std.map((v,i)=>'<span style="left:'+pos(v)+'%">'+STD_LEVELS[i][0]+'</span>').join('')+'</div>';
- h+='<div class="note">Est. barbell max <b>'+B.e1+'kg</b> at '+bw.kg+'kg bodyweight, from '+setTxt(B.set)+' on '+shortDate(B.date)+
+ h+='<div class="note">Est. max (barbell) <b>'+B.e1+'kg</b> at '+bw.kg+'kg bodyweight, from '+setTxt(B.set)+' on '+shortDate(B.date)+
   (B.from==='dbbench'?' with dumbbells (per hand). Converted on the rule of thumb that two dumbbells press about 80% of a barbell, so treat it as a rough guide.':'.')+
   ' Levels for '+(profile.sex==='male'?'men':'women')+': Beginner '+L.std[0]+', Novice '+L.std[1]+', Intermediate '+L.std[2]+', Advanced '+L.std[3]+', Elite '+L.std[4]+'kg. '+FV_CREDIT+'.</div>';
  return h; }
@@ -3779,7 +3784,7 @@ function summarise(d){
 }
 function showSummary(S){
  const body=document.getElementById('sumBody'); if(!body) return;
- document.getElementById('sumTitle').textContent=S.pbs.length?'Session done — '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Session done';
+ document.getElementById('sumTitle').textContent=S.pbs.length?'Workout saved · '+S.pbs.length+' PB'+(S.pbs.length===1?'':'s')+' 🎉':'Workout saved';
  const dv=S.prevVol&&!S.addon?Math.round((S.vol-S.prevVol)/S.prevVol*100):null;
  let h='<div class="note" style="margin-top:0">'+S.day+' · '+shortDate(S.date)+'</div>'+
   (S.addon?'<div class="note" style="margin-top:0">Added to '+shortDate(S.date)+'\'s session: one day, one rating.</div>':'')+
@@ -3965,6 +3970,7 @@ let FIN_DAY=null;
 function openSheet(dId){ applyAccent();
  FIN_DAY=(typeof dId==='string'&&PLAN.days.some(x=>x.id===dId))?dId:ACTIVE;
  const d=day(FIN_DAY), stale=sessionDate(FIN_DAY)<today();
+ document.getElementById('finishTitle').textContent='Finish '+d.name+(stale?' from '+shortDate(sessionDate(FIN_DAY)):'')+'?';
  const w=finishChecks(d), el=document.getElementById('finishWarn');
  el.innerHTML=w.length?'<b>Worth a look before saving:</b>'+w.map(x=>'<div>'+x+'</div>').join(''):'';
  el.style.display=w.length?'block':'none';
@@ -3976,7 +3982,8 @@ function openSheet(dId){ applyAccent();
  document.getElementById('sheetbg').classList.add('show'); }
 function canSave(dId){ return !!effortOf(sessionDate(dId)); }
 function finishReady(){ const b=document.getElementById('finishSave'), ok=canSave(FIN_DAY||ACTIVE);
- b.disabled=!ok; b.textContent=ok?'Save & clear':'Pick how it felt to save'; }
+ b.disabled=!ok; b.textContent='Save workout';
+ const rl=document.getElementById('rateLine'); if(rl) rl.style.display=ok?'none':''; }
 async function finishSave(){ const id=FIN_DAY||ACTIVE; if(!canSave(id)){ finishReady(); return; }
  FIN_DAY=null; await doNewSession(id); }
 /* Things that usually mean a mis-log, listed on the finish sheet (never
@@ -3997,8 +4004,8 @@ function finishChecks(d){ const out=[]; let untyped=0;
 /* Last chance to say where this was, since the place stays on whatever was
    picked last time. */
 function finishPlace(){ const el=document.getElementById('finishPlace');
- el.innerHTML='<span class="lbl">Saving as a</span>'+Object.keys(PLACES).map(p=>
-  '<button data-p="'+p+'"'+(p===PLACE?' class="on"':'')+'>'+PLACES[p]+'</button>').join('')+'<span class="lbl">session</span>';
+ el.innerHTML='<span class="lbl">Where:</span>'+Object.keys(PLACES).map(p=>
+  '<button data-p="'+p+'"'+(p===PLACE?' class="on"':'')+'>'+PLACES[p]+'</button>').join('');
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{ await setPlace(b.dataset.p); finishPlace(); render(); })); }
 function closeSheet(){ document.getElementById('sheetbg').classList.remove('show'); }
 document.getElementById('sheetbg').addEventListener('click',e=>{ if(e.target.id==='sheetbg')closeSheet(); });

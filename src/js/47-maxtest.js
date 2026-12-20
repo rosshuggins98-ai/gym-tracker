@@ -66,7 +66,7 @@ function pastTestsCard(){ const P=pastTests(); if(!P.length||testsSeen===P.lengt
  return '<div class="ptests" id="ptests"><h5>Max tests in your history?</h5>'+
   '<div class="note">These sets are 1–3 reps and much heavier than your working sets that day. Mark them as max tests so the coach stops using them for your next weights. They still count as records.</div>'+
   P.map((c,i)=>'<label class="ptrow"><input type="checkbox" data-i="'+i+'" checked><span>'+escHTML(keyName(c.k))+'</span><b>'+c.w+'kg × '+c.r+'</b><small>'+shortDate(c.date)+' · sets of 5+ at '+c.base+'kg</small></label>').join('')+
-  '<div class="ptbtns"><button class="dbtn" id="ptMark">Mark ticked as max tests</button><button class="mini" id="ptHide">Not tests</button></div></div>'; }
+  '<div class="ptbtns"><button class="dbtn" id="ptMark">Mark as max tests</button><button class="mini" id="ptHide">None of these</button></div></div>'; }
 function wirePastTests(rerender){ const box=document.getElementById('ptests'); if(!box) return; const P=pastTests();
  box.querySelector('#ptMark').addEventListener('click',async()=>{
   const pick=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked).map(x=>P[+x.dataset.i]);

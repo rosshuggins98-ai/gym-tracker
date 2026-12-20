@@ -55,7 +55,7 @@ function chartEntries(k,span){ const from=chartFrom(span);
    What the line shows. Top set is the default (the measure Ross chose); a
    bodyweight lift has no weight to chart, so it shows reps. The choice holds
    for the session, like the range. */
-const CHART_METRICS=[{id:'top',lbl:'Top set',unit:'kg'},{id:'e1rm',lbl:'Est. 1RM',unit:'kg'},
+const CHART_METRICS=[{id:'top',lbl:'Top set',unit:'kg'},{id:'e1rm',lbl:'Est. max',unit:'kg'},
  {id:'vol',lbl:'Volume',unit:'kg'},{id:'reps',lbl:'Reps',unit:'reps'}];
 let chartMetric='top';
 /* Reps only: a zero weight jump means bodyweight (incFor), and so does a lift
