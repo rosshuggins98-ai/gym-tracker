@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Against other lifters.** Open FitnessVolt gym percentiles for
+- 2026-12-20 `fae24c5`: **Against other lifters.** Open FitnessVolt gym percentiles for
   bench, incline and shoulder press; your own Beginner-to-Elite levels for any
   lift; one body weight number; Lifts tab rows and a chart line to the next level.
   Replaces the bench level table, which wasn't openly licensed.
