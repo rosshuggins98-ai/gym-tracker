@@ -37,6 +37,7 @@ document.getElementById('progBtn').innerHTML=I.chart;
  homePicks=(await Store.get('gt4_homeswaps'))||{};
  myAlts=(await Store.get('gt4_myalts'))||{};
  profile=(await Store.get('gt4_profile'))||{};
+ targets=(await Store.get('gt4_targets'))||{};
  phases=(await Store.get('gt4_phases'))||[];
  sessions=(await Store.get('gt4_sessions'))||[];
  routines=(await Store.get('gt4_routines'))||[];

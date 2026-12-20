@@ -4,9 +4,15 @@
    than looking like back-to-back sessions; without dates they're spaced
    evenly. Past 30 points the dots shrink, so a few months still read at
    phone width. */
-function buildChart(pts,pts2){
+/* guide: {val, label}, a dashed line at the next strength level (Est. max
+   only). Drawn only when it's within reach of what's on screen, so a far-off
+   level doesn't flatten the line. */
+function buildChart(pts,pts2,guide){
  if(!pts.length)return '';
  const vals=pts.concat(pts2||[]).map(p=>p.val);
+ const vmax=Math.max.apply(null,vals);
+ if(guide&&!(guide.val>vmax&&guide.val<=vmax*1.4)) guide=null;
+ if(guide) vals.push(guide.val);
  let mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
  if(mn===mx){mn=Math.max(0,mn-5);mx=mx+5;}
  /* the left margin fits the longer y label ("540", "18.7", "12.4k"), so the
@@ -36,6 +42,8 @@ function buildChart(pts,pts2){
  ax+='<text class="cx-ax" x="4" y="'+(pt+4)+'">'+chartNum(mx)+'</text><text class="cx-ax" x="4" y="'+(pt+ih)+'">'+chartNum(mn)+'</text>';
  return '<div class="chartwrap"><svg viewBox="0 0 '+W+' '+H+'">'+
   cutBands(byDate,t0,t1,X0=>pl+X0*iw,pt,ih)+(path2?'<path class="cx-line2" d="'+path2.trim()+'"/>':'')+
+  (guide?'<line class="cx-guide" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(guide.val).toFixed(1)+'" y2="'+Y(guide.val).toFixed(1)+'"/>'+
+   '<text class="cx-ax cx-guidel" x="'+(W-pr)+'" y="'+(Y(guide.val)-4).toFixed(1)+'" text-anchor="end">'+guide.label+' '+chartNum(guide.val)+'</text>':'')+
   (pts.length>1?'<path class="cx-line" d="'+path.trim()+'"/>':'')+dots+lbls+ax+'</svg></div>';
 }
 /* --- Range ----------------------------------------------------------------
@@ -120,10 +128,10 @@ function openChart(exId,dId){
   if(co) target='<div class="note"><b>Next time:</b> '+coachText(co)+'</div>';
   const trend=trendFor(k);
   const trendTxt=trend==='up'?' Trending up over your last sessions.':trend==='down'?' Trending down over your last sessions.':trend==='flat'?' Holding flat over your last sessions.':'';
-  const chart=pts.length?buildChart(pts):
+  const chart=pts.length?buildChart(pts,null,metric==='e1rm'?nextMark(k):null):
    '<div class="note">'+(inSpan.length?'None of the sessions in this range can show '+M.lbl.toLowerCase()+' (see below).':
     'Nothing logged in the last '+sp.lbl.toLowerCase()+'. Pick a longer range to see this lift.')+'</div>';
-  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+testLine(k)+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
+  body.innerHTML=sinceStartedLine(k)+(sinceJumpTxt(k)?'<div class="ck-line">'+sinceJumpTxt(k)+'</div>':'')+testLine(k)+stdLine(k)+slLink(k)+chartSpanChips()+chartMetricChips(k)+chart+
    '<div class="stats"><div class="stat"><b>'+(best!==null?chartNum(best):'—')+'</b><span>'+bestLbl+'</span></div>'+
    '<div class="stat"><b>'+(last?chartNum(last.val):'—')+'</b><span>'+(last&&last.today?'Today':'Latest')+' '+M.unit+'</span></div>'+
    '<div class="stat"><b>'+(chg!==null?(chg>0?'+':chg<0?'−':'±')+chartNum(Math.abs(chg)):'—')+'</b><span>Change '+M.unit+'</span></div></div>'+
