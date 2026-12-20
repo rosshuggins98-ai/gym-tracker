@@ -110,6 +110,11 @@ below.
 
 ## Done
 
+- 2026-12-20 `HASH`: **Design review batch 2.** 44px tap targets for chips, toggles,
+  footer and sheet buttons, close buttons, card icon buttons, editor steppers and sheet
+  inputs; calendar days keep a 30px dot with a 44px tap area. Header buttons are 40px
+  (to fit 360px); the set row's steppers wait for the batch 3 re-layout.
+
 - 2026-12-20 `9507ed7`: **Design review batch 1.** Header fits 360px (build and week on
   their own line), solid sticky bar, `--dim` and light accents pass 4.5:1, control
   outlines at 3:1 (`--edge`), 12px text floor, short set-type labels, aria labels on

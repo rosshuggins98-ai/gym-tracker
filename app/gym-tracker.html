@@ -447,6 +447,20 @@
  .ptbtns .dbtn{flex:1;margin:0}
  .ptbtns .mini{width:auto;padding:0 12px;font-size:12.5px}
 
+/* Tap targets (design review batch 2, 2026-12-20): 44px for everything you
+   tap. The set row's steppers wait for the batch 3 re-layout. */
+.toggle button,.foot button,.sheet .row button,.place button,.setfoot button,.rest button,.cmp-spans button,
+.dbtn,.ck-ok,.opt,.htop,.keep,.mini{min-height:44px}
+.mini{min-width:44px}
+.hbtn{width:40px;height:40px;margin-left:5px}
+.ibtn{width:44px;height:44px}
+.msheet-top .close{width:44px;height:44px}
+.step .sb{width:44px;height:44px}
+.cgrid{row-gap:14px}
+.cd{position:relative}
+.cd::before{content:'';position:absolute;inset:-7px}
+.sheet input:not([type=checkbox]):not([type=radio]),.sheet select,.sheet textarea{min-height:44px}
+.erow .en small b{display:inline}
 </style>
 </head>
 <body>
@@ -780,7 +794,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-20b";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-20c";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
