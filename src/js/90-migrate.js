@@ -89,3 +89,50 @@ function pruneDays(){ const keep={}; let n=0;
    if(!d.items.some(it=>it.ex===ex)&&!(Array.isArray(a)&&a.some(x=>x&&x.done))){ delete c[ex]; n++; } }); });
  return n; }
 
+/* Plan changes Ross asked for on 2026-12-20, made once to the plan on his
+   phone (behind gt4_planfix1), not by loading a preset: loading a preset
+   replaces the whole plan, which is what had been wiping his own order,
+   rest and set changes. Only the named exercises change:
+     - lateral raise -> DB shoulder press (planned exercise)
+     - hammer curl, DB curl -> preacher curl (planned exercise)
+     - barbell squat -> leg press; a swap to squat on any slot is dropped so
+       leg press is planned (squat stays on leg press's swap list)
+     - the compound leg lift moves to second in each workout
+   A replacement takes its sets/reps/rest from the same exercise elsewhere
+   in the plan when there is one. A day that would then hold an exercise
+   twice keeps the first. The plan as it was is saved as a routine
+   ("Before 20 Dec changes"), so one tap on Load puts it back. */
+const PLANFIX_SWAP={lateral:'dbshoulder',hammer:'preacher',dbcurl:'preacher',squat:'legpress'};
+const COMPOUND_LEGS=['legpress','squat','frontsquat','rdl','dbrdl','goblet','deadlift','hacksquat'];
+const SQUAT_NAMES=['barbell squat','squat'];
+function planFix20Dec(plan,sw){ let n=0;
+ const tmpl={}; plan.days.forEach(d=>d.items.forEach(it=>{ if(!tmpl[it.ex]&&!it.extra) tmpl[it.ex]=it; }));
+ const fresh={dbshoulder:{sets:3,reps:[10,10,10],lo:8,rest:90}};
+ plan.days.forEach(d=>{
+  d.items=d.items.filter(it=>!it.extra); d.items.forEach(it=>{ delete it.skip; delete it.cutAdd; delete it.maxAdd; });
+  d.items.forEach(it=>{
+   const s=sw&&sw[it.ex];
+   if(s&&SQUAT_NAMES.indexOf(String(s).toLowerCase())>=0){ delete sw[it.ex]; if(it.ex!=='legpress'){ it.ex='legpress'; } n++; }
+   const to=PLANFIX_SWAP[it.ex]; if(!to) return;
+   const t=tmpl[to]&&!PLANFIX_SWAP[to]?tmpl[to]:(fresh[to]||null);
+   if(sw) delete sw[it.ex];
+   it.ex=to; n++;
+   if(t){ it.sets=t.sets; it.reps=(t.reps||[]).slice(); if(t.lo) it.lo=t.lo; else delete it.lo;
+    if(t.rest) it.rest=t.rest; else delete it.rest; if(t.wu) it.wu=t.wu; else delete it.wu; }
+   delete it.super; });
+  const seen={}; d.items=d.items.filter(it=>{ if(seen[it.ex]) { n++; return false; } seen[it.ex]=1; return true; });
+  const ci=d.items.findIndex(it=>COMPOUND_LEGS.indexOf(it.ex)>=0);
+  if(ci>1){ const [c]=d.items.splice(ci,1); d.items.splice(1,0,c); n++; }
+ });
+ return n; }
+async function runPlanFix(){ if(await Store.get('gt4_planfix1')) return false;
+ const before=cleanDays(PLAN.days), sw=gymSwapMap(), gsw=JSON.parse(JSON.stringify(sw));
+ const n=planFix20Dec(PLAN,gsw);
+ await Store.set('gt4_planfix1',today());
+ if(!n) return false;
+ routines.push({id:newRoutineId(),label:'Before 20 Dec changes',savedISO:today(),days:before});
+ if(PLACE==='home') gymSwaps=gsw; else swaps=gsw;
+ Object.keys(homePicks).forEach(id=>{ if(!PLAN.days.some(d=>d.items.some(it=>it.ex===id))) delete homePicks[id]; });
+ refreshPrefills();
+ await Promise.all([Store.set('gt4_plan',PLAN),Store.set('gt4_routines',routines),Store.set('gt4_swaps',gsw),Store.set('gt4_homeswaps',homePicks),Store.set('gt4_cur',cur)]);
+ return true; }

@@ -430,6 +430,15 @@ New module: pick a free number, end the file with a newline.
   - The monthly review says "Held:" instead of "No gain".
   - Charts shade cut periods (`cutBands`).
   - A cut ended the day it started is deleted, since that was a mistake.
+- **Changing Ross's plan** (2026-12-20): never by editing a preset for him to
+  load. Loading replaces the whole plan and wiped his own order, rest, sets and
+  warm-up rows (15 Oct, 26 Oct). Make a one-off change to the live plan at boot,
+  behind its own flag, touching only the named exercises, and save the plan
+  before it as a routine (`runPlanFix`/`planFix20Dec` in `90-migrate`, flag
+  `gt4_planfix1`, is the pattern).
+- **Swapping mid-workout** (`refillAfterSwap`, 64-swap, 2026-12-20): sets not
+  yet touched take the new exercise's target weight and last reps. Ticked,
+  typed or stepped sets, warm-up rows and max rows keep theirs.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".
