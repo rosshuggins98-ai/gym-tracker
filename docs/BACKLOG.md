@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Design review batch 3 (workout screen).** Status line, place
+- 2026-12-20 `5b7dc96`: **Design review batch 3 (workout screen).** Status line, place
   chip, review banner, one-row warm-up, card ⋯ menus, one-line coach reason,
   set row option A (44px-tall steppers, wider weight box), quiet Finish button.
   Progress tabs still to do.
