@@ -21,7 +21,7 @@ function drawEdit(){
     '<small>Bottom of the range: every set stays at or above this before the weight goes up.</small>':'')+
    (wuOf(it)?'<small>'+wuOf(it)+' warm-up row'+(wuOf(it)===1?'':'s')+' above set 1 (not counted as sets).</small>':'')+
    '<input inputmode="numeric" data-rest="1" value="'+restFor(it)+'" class="u-w72">'+
-   '<small>Rest between sets, seconds.</small>'+
+   '<small>Rest between sets, seconds.'+((L=>L?' The timer uses your own: <b>'+fmtRest(L.sec)+'</b>, from your last '+L.n+' rests.':' Once you\'ve logged a few sessions, the timer uses how long you actually rest.')(learnedRest(it.ex)))+'</small>'+
    (idx<d.items.length-1?'<button class="mini ssb'+(it.super?' on':'')+' u-btn-sm u-mt6" data-a="ss">'+
     (it.super?'Superset with next ✓':'Superset with next')+'</button>':'')+'</div>'+
    '<button class="mini" data-a="up">'+I.up+'</button><button class="mini" data-a="dn">'+I.dn+'</button>'+

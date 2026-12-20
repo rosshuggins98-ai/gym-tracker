@@ -186,7 +186,9 @@ function pills(c,it,d){
  const idx=d.items.indexOf(it), role=ssRole(d,idx), partner=ssPartner(d,idx);
  if(role==='first') h+='<span class="pill ss">then '+vName(partner.ex,curAlt(d.id,partner.ex))+', no rest</span>';
  else if(role==='second') h+='<span class="pill ss">after '+vName(partner.ex,curAlt(d.id,partner.ex))+'</span>';
- if(restFor(it)!==REST_DEFAULT&&role!=='first') h+='<span class="pill reps">rest '+fmtRest(restFor(it))+'</span>';
+ const lr=learnedRest(k);
+ if(lr&&role!=='first') h+='<span class="pill reps" title="Your typical rest over your last '+lr.n+' sets">rest '+fmtRest(lr.sec)+' · yours</span>';
+ else if(restFor(it)!==REST_DEFAULT&&role!=='first') h+='<span class="pill reps">rest '+fmtRest(restFor(it))+'</span>';
  if(it.extra)h+='<span class="pill ss">today only</span>';
  if(alt)h+='<span class="pill swap">'+(PLACE==='home'&&alt!==gymSwaps[exId]?'home swap':'swapped')+'</span>';
  if(needsGym(exId))h+='<span class="pill ss">needs gym kit — swap or skip today</span>';
