@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Design review batch 4c: tokens.** Type, radius, spacing and tap
+- 2026-12-20 `05595ad`: **Design review batch 4c: tokens.** Type, radius, spacing and tap
   tokens with every font size and radius moved onto them; buttons grouped into
   four looks; 44 static inline styles moved into classes. Fixes the Progress
   title being hidden by the pinned tabs.
