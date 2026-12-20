@@ -17,28 +17,27 @@ function render(){
  enterPlace(); applyAccent(); renderTabs();
  const d=day(ACTIVE);
  if(applyTargets(d)) queueSave();   /* start at the coach's target (58-coach) */
- document.getElementById('plabel').textContent=setCount(d)+' sets planned';
  const wk=workoutsThisWeek(), streak=weekStreak();
  document.getElementById('weekTag').textContent='Week '+weekNo();
  const wg=document.getElementById('weekGoal'), hit=wk>=WEEKTARGET;
  wg.innerHTML=(streak?'<span class="streak">🔥 '+streak+'-week streak</span>':'')+
-  '<span class="'+(hit?'hit':'')+'">'+wk+' of '+WEEKTARGET+' this week'+(hit?' — hit ✓':'')+'</span>';
+  '<span class="'+(hit?'hit':'')+'">'+wk+' of '+WEEKTARGET+' this week'+(hit?' ✓':'')+'</span>';
  wg.onclick=async()=>{ const opts=[2,3,4,5,6]; WEEKTARGET=opts[(opts.indexOf(WEEKTARGET)+1)%opts.length];
   await Store.set('gt4_weektarget',WEEKTARGET); render(); };
  const app=document.getElementById('app'); app.innerHTML='';
- app.appendChild(placeBar(d));
- const cb=cutBar(); if(cb) app.appendChild(cb);
+ app.appendChild(statusRow(d));
  /* one card at a time: a workout left unsaved on an earlier day first, then
     last month's review, then the weekly check-in */
  const ck=staleCard()||monthCard()||checkinCard(); if(ck) app.appendChild(ck);
  const td=todoStrip(d); if(td) app.appendChild(td);
  if(d.warm){
-  const w=document.createElement('div'); w.className='warm'+(warmDone[d.id]===today()?' on':'');
-  w.innerHTML='<div class="wt"><b>Warm up first</b><small>'+d.warm+'</small></div>'+
+  const wd=warmDone[d.id]===today(), w=document.createElement('div'); w.className='warm wrow'+(wd?' on':'')+(warmOpen?' open':'');
+  w.innerHTML='<div class="wt"><b>'+(wd?'Warm-up done':'Warm up first')+'</b>'+(wd?'':'<small>'+d.warm+'</small>')+'</div>'+
    '<button class="tick'+(warmDone[d.id]===today()?' on':'')+'" aria-label="Warm-up done" aria-pressed="'+(warmDone[d.id]===today())+'">'+I.tick+'</button>';
   w.querySelector('.tick').addEventListener('click',()=>{
    if(warmDone[d.id]===today()) delete warmDone[d.id]; else warmDone[d.id]=today();
    Store.set('gt4_warm',warmDone); render(); });
+  w.querySelector('.wt').addEventListener('click',()=>{ warmOpen=!warmOpen; w.classList.toggle('open',warmOpen); });
   app.appendChild(w);
  }
  const head=document.createElement('div'); head.className='area';
@@ -67,16 +66,19 @@ function card(it,d,idx){
  if(role==='first'){ const sb=document.createElement('div'); sb.className='ssbar'; sb.textContent='Superset'; c.appendChild(sb); }
  const h=document.createElement('div'); h.className='ex-head';
  h.innerHTML='<div><div class="name">'+name+'</div>'+notePreview+'<div class="meta"></div></div><div class="exbtns">'+
-  '<button class="ibtn infob" aria-label="Exercise tips">'+I.info+'</button>'+
   '<button class="ibtn swapb'+(alt?' on':'')+'" aria-label="Swap exercise">'+I.swap+'</button>'+
   '<button class="ibtn chartb" aria-label="Chart">'+I.chart+'</button>'+
-  '<button class="ibtn plateb" aria-label="Plates">'+I.plate+'</button></div>';
+  '<button class="ibtn moreb'+(headOpen[exId]?' on':'')+'" aria-label="Tips and plates" aria-expanded="'+!!headOpen[exId]+'">⋯</button></div>';
  c.appendChild(h);
+ const hm=document.createElement('div'); hm.className='headmore'; hm.hidden=!headOpen[exId];
+ hm.innerHTML='<button class="infob">'+I.info+' Tips</button><button class="plateb">'+I.plate+' Plates</button>';
+ c.appendChild(hm);
+ h.querySelector('.moreb').addEventListener('click',()=>{ headOpen[exId]=!headOpen[exId]; render(); });
  if(noteText) h.querySelector('.exnote').addEventListener('click',()=>openCue(exId));
- h.querySelector('.infob').addEventListener('click',()=>openCue(exId));
+ hm.querySelector('.infob').addEventListener('click',()=>openCue(exId));
  h.querySelector('.swapb').addEventListener('click',()=>openSwap(exId));
  h.querySelector('.chartb').addEventListener('click',()=>openChart(exId,d.id));
- h.querySelector('.plateb').addEventListener('click',()=>openPlates(exId,d.id));
+ hm.querySelector('.plateb').addEventListener('click',()=>openPlates(exId,d.id));
  const s=document.createElement('div'); s.className='sets';
  const ch=document.createElement('div'); ch.className='colhead';
  ch.innerHTML='<div>Set</div><div>Weight</div><div>Reps</div><div></div>'; s.appendChild(ch);
@@ -91,7 +93,7 @@ function card(it,d,idx){
   const lw=isW?warmLast(d.id,exId,ri,'w'):isM?tw:lastW(d.id,exId,ri), lt=lw!==null?(isM?'last test ':'last ')+'<b>'+lw+'</b>':'';
   const typLbl=isW?'':({warm:'warm',amrap:'fail',drop:'drop',max:isM?'':'max'})[x.t]||'', sn=isW?'Warm-up set':isM?'Max test':'Set '+(i+1);
   const row=document.createElement('div'); row.className='set'+(x.t==='warm'?' warm':'')+(x.t==='max'?' maxt':'')+(repsUnconfirmed(x)?' unconf':'');
-  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+(isW||isM?'':'<small>×'+(rng&&tt!=='max'?rng:tt)+'</small>')+
+  row.innerHTML='<div class="idx"><b>'+(isW?'W':isM?'M':(i+1))+'</b>'+
    (typLbl?'<small class="typ '+(isW?'warm':x.t)+'">'+typLbl+'</small>':'')+'</div>'+
    '<div class="field"><div class="fstep">'+
     '<button class="stepbtn" data-f="w" data-d="-'+stepW+'">&minus;</button>'+
@@ -148,12 +150,15 @@ function card(it,d,idx){
  const canRm=it.sets>1&&!lastSetUsed(d.id,exId,wu+it.sets);
  const wa=cur[d.id]&&cur[d.id][exId], canRmW=wu>0&&!(wa&&wa[wu-1]&&wa[wu-1].done);
  const cut=activeCut(), cutRm=cut&&it.cutAdd>0&&!cutLastTouched(d.id,it);
- f.innerHTML='<button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button><button class="ads">+ Set</button>'+
+ const mo=!!footOpen[exId];
+ f.innerHTML='<button class="ads">+ Set</button><button class="moref'+(mo?' on':'')+'" aria-expanded="'+mo+'">⋯ More</button>'+
+  (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):'')+
+  '<div class="footmore"'+(mo?'':' hidden')+'><button class="rms"'+((cut?cutRm:canRm)?'':' disabled')+'>&minus; Set</button>'+
   (wu<WU_MAX?'<button class="adw">+ Warm-up</button>':'')+(canRmW?'<button class="rmw">&minus; Warm-up</button>':'')+
   (maxRows(it)<3?'<button class="adm">+ Max test</button>':'')+(maxRows(it)?'<button class="rmm">&minus; Max test</button>':'')+
   '<span class="hint">'+(cut?(it.cutAdd?'+'+it.cutAdd+' for today only':'Cut: + Set adds one for today'):it.sets>1&&!canRm?'Clear the last set to remove it':'')+'</span>'+
-  (it.extra?'<button class="keep">Keep in plan</button>'+(anyDone(d.id,exId)?'':'<button class="rmx">Remove</button>'):
-   (anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>');
+  ((it.extra||anyDone(d.id,exId)||role)?'':'<button class="skp">Skip today</button>')+'</div>';
+ f.querySelector('.moref').addEventListener('click',()=>{ footOpen[exId]=!footOpen[exId]; render(); });
  const ads=f.querySelector('.ads'), rms=f.querySelector('.rms');
  if(ads) ads.addEventListener('click',()=>{ const n0=repsFor(it).length;
   if(cut){ if(!cutAddSet(it)) return; } else addSet(it);
@@ -196,9 +201,10 @@ function pills(c,it,d){
  if(co) h+='<span class="pill coach '+co.kind+'">'+coachPill(co)+'</span>';
  const pb=pbCheck(d.id,exId,k);
  if(pb) h+='<span class="pill pb">'+I.tick+(pb.kind==='weight'?'PB weight':pb.kind==='reps'?'PB reps':pb.kind==='range'?'PB for '+pb.n+'+ reps':'First log')+'</span>';
- if(co&&co.why) h+='<div class="coachwhy">'+co.why+'</div>';
- const sj=sinceJumpTxt(k); if(sj) h+='<div class="coachwhy sincejump">'+sj+'</div>';
+ const sj=sinceJumpTxt(k), wy=[co&&co.why,sj].filter(Boolean);
+ if(wy.length) h+='<div class="coachwhy'+(whyOpen[k]?' open':'')+'" role="button" aria-expanded="'+!!whyOpen[k]+'">'+wy.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  const m=c.querySelector('.meta'); m.innerHTML=h;
+ const cw=m.querySelector('.coachwhy'); if(cw) cw.addEventListener('click',()=>{ whyOpen[k]=!whyOpen[k]; cw.classList.toggle('open',!!whyOpen[k]); cw.setAttribute('aria-expanded',String(!!whyOpen[k])); });
  const cp=m.querySelector('.pill.coach');
  if(cp&&co&&(co.kind==='up'||co.kind==='stall'||co.kind==='down')) cp.addEventListener('click',()=>applyCoach(d,it,co.w));
 }
@@ -209,5 +215,23 @@ function updateProgress(){
  d.items.forEach(it=>{ if(!it.skip){ const wu=wuOf(it); repsFor(it).forEach((_,i)=>{ const a=cur[d.id]&&cur[d.id][it.ex]; if(a&&a[wu+i]&&a[wu+i].done)n++; }); } });
  document.getElementById('bar').style.width=total?(n/total*100)+'%':'0%';
  document.getElementById('pcount').textContent=n+' / '+total+' sets';
+ const fb=document.getElementById('finishBtn'), any=Object.keys(cur[d.id]||{}).some(x=>Array.isArray(cur[d.id][x])&&cur[d.id][x].some(y=>y&&y.done));
+ if(fb) fb.classList.toggle('quiet',!any);
 }
+/* Design review batch 3 (2026-12-20): menus and expanded lines stay as left
+   across re-renders. UI state only, never stored. */
+let headOpen={}, footOpen={}, whyOpen={}, warmOpen=false, monthOpen=false;
+/* One row under the header: where you're training (tap to switch) and the cut. */
+function statusRow(d){
+ const c=document.createElement('div'); c.className='status';
+ const n=PLACE==='home'&&d?d.items.filter(it=>swaps[it.ex]&&swaps[it.ex]!==gymSwaps[it.ex]).length:0;
+ const other=Object.keys(PLACES).find(p=>p!==PLACE);
+ c.innerHTML='<button class="schip place-chip" aria-label="Training at '+PLACES[PLACE]+'. Tap for '+PLACES[other]+'">'+PLACES[PLACE]+
+  (PLACE==='home'&&n?' · '+n+' swapped':'')+' <span aria-hidden="true">⇄</span></button>';
+ c.querySelector('.place-chip').addEventListener('click',async()=>{ await setPlace(other); render(); });
+ const p=activeCut();
+ if(p){ if(today()>p.end){ const cb=cutBar(); c.appendChild(cb); }
+  else { const W=cutWeek(p), s=document.createElement('span'); s.className='schip cut';
+   s.textContent='Cut · week '+W.n+' of '+W.of+' · '+(p.sets||CUT_SETS)+' sets'; c.appendChild(s); } }
+ return c; }
 

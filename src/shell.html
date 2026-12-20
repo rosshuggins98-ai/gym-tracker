@@ -9,9 +9,8 @@
    <button class="hbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme"></button></div>
   <div class="tmeta"><span class="pill reps" id="buildBadge"></span><span class="sub" id="weekTag"></span></div>
   <div class="toggle" id="dayToggle"></div>
-  <div class="weekgoal" id="weekGoal" title="Tap to change your weekly target"></div>
+  <div class="pmeta"><span class="weekgoal" id="weekGoal" title="Tap to change your weekly target"></span><span class="saved" id="savedTag">Saved</span><span id="pcount">0 / 0 sets</span></div>
   <div class="progress"><i id="bar"></i></div>
-  <div class="pmeta"><span id="pcount">0 / 0 sets</span><span class="saved" id="savedTag">Saved</span><span id="plabel"></span></div>
   <div class="banner" id="storeWarn"><b>Opened as a local file.</b> Chrome blocks proper saving here, so this session is kept in the address bar &mdash; it survives a refresh but not closing the tab. Serve it over http:// to fix it.</div>
  </header>
  <main id="app"><div class="loading">Loading…</div></main>
@@ -19,7 +18,7 @@
 <div class="rest" id="rest"><span class="rt" id="restT">1:00</span><span class="rl" id="restL">Rest</span>
  <button onclick="restAdd(30)">+30s</button><button onclick="restStop()">Done</button></div>
 <div class="pbtoast" id="pbToast">🎉 New PB!</div>
-<div class="foot"><div class="inner"><button onclick="openSheet()">Finish &amp; start new session</button></div></div>
+<div class="foot"><div class="inner"><button id="finishBtn" class="quiet" onclick="openSheet()">Finish workout</button></div></div>
 
 <div class="sheet-bg" id="sheetbg"><div class="sheet">
  <h4>Finish this session?</h4>
