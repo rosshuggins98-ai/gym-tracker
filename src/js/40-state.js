@@ -51,7 +51,28 @@ function ssRole(d,idx){
  return null;
 }
 function ssPartner(d,idx){ const r=ssRole(d,idx); return r==='first'?d.items[idx+1]:r==='second'?d.items[idx-1]:null; }
-function restAfter(d,idx){ return ssRole(d,idx)==='first'?0:restFor(d.items[idx]); }
+function restAfter(d,idx){ return ssRole(d,idx)==='first'?0:restNow(d,d.items[idx]); }
+/* Learned rest (2026-12-20, Ross asked: "learn from how I actually rest").
+   Every ticked set carries its tick time (ts, ms) into history. The gap
+   between two working sets in a row is his rest plus the time the second
+   set took, estimated at REP_SECS per rep. learnedRest(k) is the median of
+   the latest LEARN_N such rests for that exercise, rounded to 15s, once
+   there are LEARN_MIN of them over at least 2 sessions; gaps under 20s or
+   over 10 minutes (a break, a chat, a machine queue) are ignored. The rest
+   timer then uses it in place of the plan's rest; the plan itself is not
+   changed. Warm-ups and max tests are left out. */
+const REP_SECS=3, LEARN_N=12, LEARN_MIN=4;
+function restSamples(k){ const out=[];
+ (hist[k]||[]).forEach(e=>{ const ss=(e.sets||[]).filter(s=>s&&s.ts>0&&s.t!=='warm'&&s.t!=='max');
+  for(let i=1;i<ss.length;i++){ const gap=(ss[i].ts-ss[i-1].ts)/1000;
+   if(gap<20||gap>600) continue;
+   out.push({date:e.date,sec:Math.max(15,gap-REP_SECS*(ss[i].r||8))}); } });
+ return out; }
+function learnedRest(k){ const s=restSamples(k).slice(-LEARN_N);
+ if(s.length<LEARN_MIN||new Set(s.map(x=>x.date)).size<2) return null;
+ const v=s.map(x=>x.sec).sort((a,b)=>a-b), m=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;
+ return {sec:Math.min(600,Math.max(30,Math.round(m/15)*15)),n:s.length}; }
+function restNow(d,it){ const L=it?learnedRest(hkey(it.ex,curAlt(d.id,it.ex))):null; return L?L.sec:restFor(it); }
 /* planReps: the plan's own targets, one per planned set. repsFor: the sets
    for this session, which a cut (45-phase) trims to its set count. */
 function planReps(it){ const r=(it.reps||[]).slice(0,it.sets); while(r.length<it.sets) r.push(r.length?r[r.length-1]:10); return r; }
@@ -194,8 +215,8 @@ let legacyFound=0;
    stays leg press after tapping Home, and Finish files each set under its
    own key and place (setGroups). Sets ticked before this build carry no
    stamp and fall back to the swap and place at Finish, as before. */
-function stampSet(y,exId,alt){ y.al=alt||''; y.k=hkey(exId,alt||null); y.at=PLACE; }
-function unstampSet(y){ delete y.al; delete y.k; delete y.at; }
+function stampSet(y,exId,alt){ y.al=alt||''; y.k=hkey(exId,alt||null); y.at=PLACE; y.ts=Date.now(); }
+function unstampSet(y){ delete y.al; delete y.k; delete y.at; delete y.ts; }
 function curAlt(dId,exId){ const a=cur[dId]&&cur[dId][exId];
  if(Array.isArray(a)){ const s=a.find(x=>x&&x.done&&typeof x.al==='string'); if(s) return s.al||null; }
  return swaps[exId]||null; }
@@ -263,7 +284,7 @@ function topWithReps(dId,exId){
 function doneSets(a){ const out=[];
  (a||[]).forEach(x=>{ if(!x||!x.done) return; const w=parseFloat(x.w), r=parseInt(x.r,10);
   if(isNaN(w)&&isNaN(r)) return;
-  const s={w:isNaN(w)?0:w,r:isNaN(r)?null:r}; if(x.t) s.t=x.t; out.push(s); });
+  const s={w:isNaN(w)?0:w,r:isNaN(r)?null:r}; if(x.t) s.t=x.t; if(x.ts>0) s.ts=x.ts; out.push(s); });
  return out; }
 /* {top, reps, vol} for a history entry's sets: working sets only (warm-ups
    never count), the heaviest weight with ties going to more reps, and kg x

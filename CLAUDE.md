@@ -464,6 +464,13 @@ New module: pick a free number, end the file with a newline.
   secondary, chip, icon), grouped at the end of `style.css`; a new button joins
   a group rather than getting its own look. Static inline styles live in `u-*`
   utility classes; inline `style=` is only for computed widths and positions.
+- **Learned rest** (`40-state`, 2026-12-20, Ross asked): each ticked set
+  gets `ts` (tick time) in `stampSet`, carried into history by `doneSets`.
+  `learnedRest(k)` is the median of the last 12 gaps between working sets,
+  less 3s a rep for the set itself, rounded to 15s, once there are 4 over 2+
+  sessions (gaps under 20s or over 10 min ignored). `restAfter` uses it
+  through `restNow`, in place of the plan's rest; the plan isn't changed.
+  The card shows "rest 2:30 · yours" and the editor says which it uses.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".
