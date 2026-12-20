@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Progress tabs.** Overview (attendance, calendar, reviews,
+- 2026-12-20 `2fc90fc`: **Progress tabs.** Overview (attendance, calendar, reviews,
   milestones, where you trained, body weight), Lifts (how you're doing, PBs, max
   tests, what's next, strength check) and Balance (sets per muscle).
 
