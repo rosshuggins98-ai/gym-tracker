@@ -110,7 +110,7 @@ below.
 
 ## Done
 
-- 2026-12-20 `HASH`: **Plan changes and swap weights.** Lateral raise → DB
+- 2026-12-20 `71e2673`: **Plan changes and swap weights.** Lateral raise → DB
   shoulder press, hammer and DB curl → preacher curl, squat → leg press, the
   compound leg lift second; made once to the live plan, old plan kept as a
   routine. A mid-workout swap refills untouched sets with the new exercise.
