@@ -110,6 +110,12 @@ below.
 
 ## Done
 
+- 2026-12-20 `HASH`: **Design review batch 1.** Header fits 360px (build and week on
+  their own line), solid sticky bar, `--dim` and light accents pass 4.5:1, control
+  outlines at 3:1 (`--edge`), 12px text floor, short set-type labels, aria labels on
+  the tick, card icons and set inputs, finish-sheet copy. The warm-up card's styles
+  no longer leak into warm-up set rows.
+
 - 2026-12-20 `71e2673`: **Plan changes and swap weights.** Lateral raise → DB
   shoulder press, hammer and DB curl → preacher curl, squat → leg press, the
   compound leg lift second; made once to the live plan, old plan kept as a
