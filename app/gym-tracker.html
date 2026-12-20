@@ -530,6 +530,9 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 .rateline{font-size:13px;font-weight:700;color:var(--warn);margin:2px 2px 10px}
 .status .slbl{font-size:12px;color:var(--muted);font-weight:600}
 .status .slbl{flex-basis:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sheet:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -548,6 +551,7 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
  </header>
  <main id="app"><div class="loading">Loading…</div></main>
 </div>
+<div class="sr" id="restSay" aria-live="polite"></div>
 <div class="rest" id="rest"><span class="rt" id="restT">1:00</span><span class="rl" id="restL">Rest</span>
  <button onclick="restAdd(30)">+30s</button><button onclick="restStop()">Done</button></div>
 <div class="pbtoast" id="pbToast">🎉 New PB!</div>
@@ -863,7 +867,7 @@ const MIGRATE={sq:"squat",sq3:"squat",d2_squat:"squat",bp:"bench",d1_bench:"benc
  pr:"frontraise",d1_plate:"frontraise",d1_front:"frontraise",dip:"dips",d1_dips:"dips",cc:"cablecurl",d2_cablecurl:"cablecurl",
  d1_decline:"decline",d1_fly:"dbfly",d2_fly:"dbfly",d1_ohext:"ohext",d2_conc:"concentration",d2_dbpress:"dbshoulder",
  d2_preacher2:"preacher",d2_cablecurl2:"cablecurl"};
-const BUILD="2026-12-20f";   /* shown next to the title and in the Data panel so you can confirm the version */
+const BUILD="2026-12-20g";   /* shown next to the title and in the Data panel so you can confirm the version */
 
 /* ============ STORAGE ============ */
 const Store=(function(){
@@ -1639,7 +1643,10 @@ function restStart(sec){
  const el=document.getElementById('rest'); el.classList.add('show'); el.classList.remove('done');
  document.getElementById('restL').textContent='Rest';
  clearInterval(restIv); restIv=setInterval(restTick,250); restTick();
+ restSay('Rest '+fmtRest(sec)+' started');
 }
+/* Read out by screen readers (aria-live); the countdown itself stays quiet. */
+function restSay(t){ const el=document.getElementById('restSay'); if(el) el.textContent=t; }
 function restAdd(sec){ if(restEnd<Date.now())restEnd=Date.now(); restEnd+=sec*1000;
  const el=document.getElementById('rest'); el.classList.remove('done');
  document.getElementById('restL').textContent='Rest';
@@ -1661,6 +1668,7 @@ function restTick(){
   document.getElementById('restL').textContent='Go — next set';
   clearInterval(restIv); restIv=null;
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  restSay('Rest over. Next set.');
   setTimeout(()=>{ if(!restIv) restStop(); },8000); return; }
  const s=Math.ceil(ms/1000);
  t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -4069,6 +4077,53 @@ async function doNewSession(dId){
   const o=await offsiteAfterSave(); if(o&&o.enabled) el.innerHTML=sumBackupLine(r.file,o); });
 }
 
+/* ============ SHEETS: focus, Escape, back button (design review batch 4, 2026-12-20) ============ */
+/* Every sheet is a .sheet-bg shown with the class "show", and each one
+   closes when its backdrop is clicked. This watches for that class instead
+   of touching each open/close function:
+   - on open: remember what had focus, move focus into the sheet, and push a
+     history entry so the phone's back button closes the sheet rather than
+     leaving the app;
+   - on close: put focus back, and take our history entry off again;
+   - Escape (a keyboard) and back close the sheet on top. */
+let sheetStack=[], sheetPopIgnore=0, sheetPushWait=[];
+/* history.back() finishes later; a sheet opened meanwhile (Save, then the
+   summary) pushes its entry once that back has landed, or the back would
+   take it. */
+function sheetPush(id){ if(sheetPopIgnore>0){ sheetPushWait.push(id); return; } try{ history.pushState({gtSheet:id},''); }catch(e){} }
+function sheetClose(bg){ bg.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
+function sheetOpened(bg){
+ if(sheetStack.some(s=>s.bg===bg)) return;
+ sheetStack.push({bg,from:document.activeElement});
+ const sh=bg.querySelector('.sheet'); if(sh){ if(!sh.hasAttribute('tabindex')) sh.setAttribute('tabindex','-1');
+  sh.setAttribute('role','dialog'); sh.setAttribute('aria-modal','true');
+  const h=sh.querySelector('h4'); if(h){ if(!h.id) h.id=bg.id+'Title'; sh.setAttribute('aria-labelledby',h.id); }
+  try{ sh.focus({preventScroll:true}); }catch(e){} }
+ sheetPush(bg.id);
+}
+function sheetClosed(bg){
+ const i=sheetStack.findIndex(s=>s.bg===bg); if(i<0) return;
+ const s=sheetStack.splice(i,1)[0];
+ if(s.byBack) return;                       /* the back button already took the entry */
+ try{ if(history.state&&history.state.gtSheet){ sheetPopIgnore++; history.back(); } }catch(e){}
+ if(s.from&&s.from.focus&&document.contains(s.from)){ try{ s.from.focus({preventScroll:true}); }catch(e){} }
+}
+window.addEventListener('popstate',()=>{
+ if(sheetPopIgnore>0){ sheetPopIgnore--; if(!sheetPopIgnore) sheetPushWait.splice(0).forEach(sheetPush); return; }
+ const top=sheetStack[sheetStack.length-1]; if(!top) return;
+ top.byBack=true; sheetClose(top.bg);
+ if(top.from&&top.from.focus&&document.contains(top.from)){ try{ top.from.focus({preventScroll:true}); }catch(e){} }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape') return; const top=sheetStack[sheetStack.length-1]; if(top){ e.preventDefault(); sheetClose(top.bg); } });
+(function watchSheets(){
+ if(typeof MutationObserver!=='function') return;
+ document.querySelectorAll('.sheet-bg').forEach(bg=>{
+  let was=bg.classList.contains('show');
+  new MutationObserver(()=>{ const now=bg.classList.contains('show'); if(now===was) return; was=now;
+   if(now) sheetOpened(bg); else sheetClosed(bg); }).observe(bg,{attributes:true,attributeFilter:['class']});
+ });
+})();
 /* ============ MIGRATION ============ */
 function migrate(h){
  const out={};

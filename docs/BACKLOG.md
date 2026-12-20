@@ -110,6 +110,11 @@ below.
 
 ## Done
 
+- 2026-12-20 `42209cd`: **Design review batch 4b: sheets and rest.** The back button closes
+  the open sheet instead of leaving the app; focus moves into a sheet and back;
+  Escape closes it; the rest timer is announced to screen readers; a visible
+  focus ring.
+
 - 2026-12-20 `4e094d7`: **Design review batch 4a: copy.** Finish sheet ("Finish Workout A?",
   Where:, Save workout with "Rate it first"), "Workout saved" summary, cut hint once
   in the status row, shorter coach lines, swap intro, max-test buttons, export
