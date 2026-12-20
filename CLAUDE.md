@@ -447,7 +447,9 @@ New module: pick a free number, end the file with a newline.
   on one line that expands on tap, and + Set with the rest under ⋯ More. The
   set row is one line with 30×44 steppers; the rep range lives in the header
   pill. Finish is an outline until a set is ticked. `headOpen`, `footOpen`,
-  `whyOpen`, `warmOpen`, `monthOpen` are UI state, never stored.
+  `whyOpen`, `warmOpen`, `monthOpen` are UI state, never stored. Progress has
+  three tabs (`progTab`: Overview, Lifts, Balance); all three are built and only
+  shown or hidden, so every `wire*()` still finds its elements.
 - **Days done this week**: read from `prev[dayId]._date` (stamped on finish), not
   history -- history entries don't record which day they came from. The tabs show
   "✓ Done Tue" and mark the not-done day finished longest ago as "Up next".

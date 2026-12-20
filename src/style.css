@@ -507,3 +507,10 @@ button.schip{cursor:pointer} .schip span{color:var(--muted)}
 .ex-head>div:first-child{flex:1;min-width:0}
 .footmore .hint{flex-basis:100%;order:9}
 .coachwhy{min-width:0;width:100%}
+/* Progress tabs */
+.ptabs{position:sticky;top:-1px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 12px;
+ background:var(--card2);border-radius:12px}
+.ptabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ptabs button.on{background:var(--accent);color:var(--onfill)}
+.ptab[hidden]{display:none}
+.ptabs{box-shadow:0 -40px 0 12px var(--card)}
