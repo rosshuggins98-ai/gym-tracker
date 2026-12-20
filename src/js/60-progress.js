@@ -89,58 +89,75 @@ function nextTargets(){
  return rows;
 }
 const TREND_ICON={up:'<span class="trend up">▲</span>',down:'<span class="trend down">▼</span>',flat:'<span class="trend flat">▬</span>'};
+/* Progress in three tabs (design review batch 3, 2026-12-20): Overview
+   (attendance, calendar, reviews, milestones, body weight), Lifts (how
+   you're doing, PBs, tests, strength, what's next) and Balance (sets per
+   muscle). All three are built at once and only shown or hidden, so every
+   wire*() finds its elements. progTab is UI state, never stored. */
+let progTab='over';
+const PROG_TABS={over:'Overview',lifts:'Lifts',bal:'Balance'};
 function openProgress(){
  applyAccent();
  const ds=allSessionDates(), wk=workoutsThisWeek(), streak=weekStreak();
  const totalPB=recentPBs(999).length;
- let h='<div class="bigstat"><div class="s"><b>'+wk+'</b><span>This week</span></div>'+
+ let o='<div class="bigstat"><div class="s"><b>'+wk+'</b><span>This week</span></div>'+
   '<div class="s"><b>'+streak+'</b><span>Week streak</span></div>'+
-  '<div class="s"><b>'+ds.length+'</b><span>Sessions</span></div></div>'+weekStrip();
+  '<div class="s"><b>'+ds.length+'</b><span>Sessions</span></div></div>'+weekStrip(), L='', B='';
  if(!ds.length){
-  h+='<div class="empty">Nothing logged yet. Finish a session and this fills up — attendance, PBs, and what to aim for next.</div>';
+  o+='<div class="empty">Nothing logged yet. Finish a session and this fills up — attendance, PBs, and what to aim for next.</div>';
  } else {
   const gap=Math.floor((new Date(today())-new Date(ds[ds.length-1]))/864e5);
-  h+='<div class="note" style="margin-top:10px">'+
+  o+='<div class="note" style="margin-top:10px">'+
    (gap===0?'Trained today. ':gap===1?'Last session was yesterday. ':'Last session was '+gap+' days ago. ')+
    (wk>=3?'Three this week — that is the target hit.':wk===2?'One more this week hits the target.':
     wk===1?'Two more this week hits the target.':'Nothing logged this week yet.')+'</div>'+
    '<div class="note">This week: <b>'+weekVolume()+'kg</b> total volume moved (working sets only).</div>';
-  h+='<div id="calBox">'+calendarBlock()+'</div>';
-  h+='<h5>How you\'re doing</h5><div id="cmpBox">'+compareBlock()+'</div>';
+  o+='<div id="calBox">'+calendarBlock()+'</div>';
+  const mon=mondayISO();
+  if(ds.some(x=>x<mon)) o+='<h5>Last week</h5>'+checkinBody(checkin());
+  const lm=monthReport(lastMonthYM());
+  if(lm.sessions) o+='<h5>Last month: '+lm.name+'</h5>'+monthBody(lm);
+  o+=milestoneBlock();
+  L+='<h5>How you\'re doing</h5><div id="cmpBox">'+compareBlock()+'</div>';
   const pbs=recentPBs(6);
   if(pbs.length){
-   h+='<h5>Recent personal bests</h5>'+pbs.map(p=>'<div class="pbrow"><span class="tag">'+p.kind+'</span>'+
+   L+='<h5>Recent personal bests</h5>'+pbs.map(p=>'<div class="pbrow"><span class="tag">'+p.kind+'</span>'+
     '<span class="nm">'+keyName(p.k)+'</span><span class="dt">'+p.txt+' · '+shortDate(p.date)+'</span></div>').join('');
-   h+='<div class="note">'+totalPB+' personal best'+(totalPB===1?'':'s')+' since you started.</div>';
+   L+='<div class="note">'+totalPB+' personal best'+(totalPB===1?'':'s')+' since you started.</div>';
   }
-  h+=milestoneBlock();
-  h+=pastTestsCard();
-  h+='<div id="strBox">'+strengthBlock()+'</div>';
+  L+=pastTestsCard();
   const tg=nextTargets();
   if(tg.length){
    const st=tg.filter(t=>t.co.kind==='stall').length;
-   h+='<h5>What to beat next</h5>'+tg.map(t=>'<div class="goal"><span class="nm">'+t.nm+(t.trend?TREND_ICON[t.trend]:'')+'</span>'+
+   L+='<h5>What to beat next</h5>'+tg.map(t=>'<div class="goal"><span class="nm">'+t.nm+(t.trend?TREND_ICON[t.trend]:'')+'</span>'+
     '<span class="tg">'+coachPill(t.co)+'</span></div>').join('');
-   h+='<div class="note">Stay at a weight until your first set reaches the top of its rep range with no set below the bottom, then go up one jump.'+
+   L+='<div class="note">Stay at a weight until your first set reaches the top of its rep range with no set below the bottom, then go up one jump.'+
     (st?' <b>'+st+' stalled</b> — no progress in 3 sessions, so a lighter reset is suggested.':'')+
     ' Arrow is the trend over your last 4 sessions.</div>';
   }
-  const mon=mondayISO(), bal=weekBalance(mon,addDays(mon,7),true), glt=groupLastTrained();
+  L+='<div id="strBox">'+strengthBlock()+'</div>';
+  const bal=weekBalance(mon,addDays(mon,7),true), glt=groupLastTrained();
   if(bal.length){
-   h+='<h5>This week: sets per muscle group</h5>'+balanceRows(bal.map(r=>{
+   B+='<h5>This week: sets per muscle group</h5>'+balanceRows(bal.map(r=>{
     const last=glt[r.g], dd=last?Math.floor((new Date(today())-new Date(last))/864e5):null;
     return Object.assign({},r,{flag:(dd===null||dd>=7)?'<small class="flag">⚠ '+(dd===null?'never trained':dd+'d ago')+'</small>':''}); }));
-   h+='<div class="note">Working sets done this week (warm-ups not counted) against what your plan asks for when every day is done once. '+
+   B+='<div class="note">Working sets done this week (warm-ups not counted) against what your plan asks for when every day is done once. '+
     'A set counts fully for the main muscle and half for a muscle that helps. Flagged if nothing that trains a muscle has been logged in 7+ days.</div>';
   }
-  h+=muscleTrendBlock();
-  if(ds.some(x=>x<mon)) h+='<h5>Last week</h5>'+checkinBody(checkin());
-  const lm=monthReport(lastMonthYM());
-  if(lm.sessions) h+='<h5>Last month: '+lm.name+'</h5>'+monthBody(lm);
+  B+=muscleTrendBlock();
  }
- if(ds.length) h+='<div id="placeBox">'+placeBlock()+'</div>';
- h+='<div class="hr"></div>'+bodyweightBlock();
- document.getElementById('progBody').innerHTML=h;
+ if(ds.length) o+='<div id="placeBox">'+placeBlock()+'</div>';
+ o+='<div class="hr"></div>'+bodyweightBlock();
+ if(!L) L='<div class="empty">Finish a session to see how your lifts are moving.</div>';
+ if(!B) B='<div class="empty">Finish a session to see sets per muscle.</div>';
+ const pane=(id,h)=>'<div class="ptab" data-tab="'+id+'" role="tabpanel"'+(progTab===id?'':' hidden')+'>'+h+'</div>';
+ document.getElementById('progBody').innerHTML='<div class="ptabs" role="tablist">'+Object.keys(PROG_TABS).map(id=>
+  '<button role="tab" data-tab="'+id+'" aria-selected="'+(progTab===id)+'"'+(progTab===id?' class="on"':'')+'>'+PROG_TABS[id]+'</button>').join('')+'</div>'+
+  pane('over',o)+pane('lifts',L)+pane('bal',B);
+ document.querySelectorAll('.ptabs button').forEach(b=>b.addEventListener('click',()=>{ progTab=b.dataset.tab;
+  document.querySelectorAll('.ptabs button').forEach(x=>{ const on=x.dataset.tab===progTab; x.classList.toggle('on',on); x.setAttribute('aria-selected',String(on)); });
+  document.querySelectorAll('.ptab').forEach(x=>{ x.hidden=x.dataset.tab!==progTab; });
+  const sh=document.getElementById('progBody').closest('.sheet'); if(sh) sh.scrollTop=0; }));
  wireBodyweight(openProgress); wirePastTests(openProgress); wireStrength(openProgress); wireCompare(); wirePlace(); wireCalendar();
  document.getElementById('progbg').classList.add('show');
 }

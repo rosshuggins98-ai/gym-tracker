@@ -110,6 +110,10 @@ below.
 
 ## Done
 
+- 2026-12-20 `HASH`: **Progress tabs.** Overview (attendance, calendar, reviews,
+  milestones, where you trained, body weight), Lifts (how you're doing, PBs, max
+  tests, what's next, strength check) and Balance (sets per muscle).
+
 - 2026-12-20 `5b7dc96`: **Design review batch 3 (workout screen).** Status line, place
   chip, review banner, one-row warm-up, card ⋯ menus, one-line coach reason,
   set row option A (44px-tall steppers, wider weight box), quiet Finish button.
