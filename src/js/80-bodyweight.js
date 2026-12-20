@@ -24,16 +24,16 @@ function bodyweightTrend(){
 function bodyweightBlock(){
  const last=bodyweight.length?bodyweight[bodyweight.length-1]:null, tr=bodyweightTrend();
  let h='<h5>Body weight</h5>';
- h+='<div class="erow" style="align-items:stretch"><div class="en" style="flex:1">'+
-  '<input id="bwIn" inputmode="decimal" placeholder="'+(last?last.kg:'e.g. 82.4')+'" style="margin-top:0"></div>'+
-  '<button class="mini" id="bwLog" style="width:auto;padding:0 12px;font-size:12px">Log today</button></div>';
+ h+='<div class="erow u-stretch"><div class="en u-grow">'+
+  '<input id="bwIn" inputmode="decimal" placeholder="'+(last?last.kg:'e.g. 82.4')+'" class="u-mt0"></div>'+
+  '<button class="mini u-btn-sm" id="bwLog">Log today</button></div>';
  if(!last){ h+='<div class="note">Nothing logged yet. A reading every week or so is plenty — the chart shows the direction, not the daily noise.</div>'; return h; }
  const pts=bodyweight.slice(-20).map(e=>({date:e.date,label:shortDate(e.date),val:e.kg}));
  if(pts.length>1) h+=buildChart(pts,null);
  h+='<div class="stats"><div class="stat"><b>'+last.kg+'</b><span>Latest kg</span></div>'+
   '<div class="stat"><b>'+(tr?(tr.delta>0?'+':'')+tr.delta:'—')+'</b><span>'+(tr?'kg / '+tr.days+' days':'Change')+'</span></div>'+
   '<div class="stat"><b>'+bodyweight.length+'</b><span>Readings</span></div></div>'+
-  '<div class="note">Latest '+shortDate(last.date)+'. <a href="#" id="bwDel" style="color:var(--warn)">Delete latest</a></div>';
+  '<div class="note">Latest '+shortDate(last.date)+'. <a href="#" id="bwDel" class="u-warn">Delete latest</a></div>';
  return h;
 }
 function wireBodyweight(rerender){

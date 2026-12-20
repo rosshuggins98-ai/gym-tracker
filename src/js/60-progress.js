@@ -107,7 +107,7 @@ function openProgress(){
   o+='<div class="empty">Nothing logged yet. Finish a session and this fills up — attendance, PBs, and what to aim for next.</div>';
  } else {
   const gap=Math.floor((new Date(today())-new Date(ds[ds.length-1]))/864e5);
-  o+='<div class="note" style="margin-top:10px">'+
+  o+='<div class="note u-mt10">'+
    (gap===0?'Trained today. ':gap===1?'Last session was yesterday. ':'Last session was '+gap+' days ago. ')+
    (wk>=3?'Three this week — that is the target hit.':wk===2?'One more this week hits the target.':
     wk===1?'Two more this week hits the target.':'Nothing logged this week yet.')+'</div>'+

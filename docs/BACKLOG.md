@@ -110,6 +110,11 @@ below.
 
 ## Done
 
+- 2026-12-20 `HASH`: **Design review batch 4c: tokens.** Type, radius, spacing and tap
+  tokens with every font size and radius moved onto them; buttons grouped into
+  four looks; 44 static inline styles moved into classes. Fixes the Progress
+  title being hidden by the pinned tabs.
+
 - 2026-12-20 `42209cd`: **Design review batch 4b: sheets and rest.** The back button closes
   the open sheet instead of leaving the app; focus moves into a sheet and back;
   Escape closes it; the rest timer is announced to screen readers; a visible

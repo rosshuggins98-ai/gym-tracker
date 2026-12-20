@@ -52,7 +52,7 @@ function skippedCard(it,d){
  const c=document.createElement('div'); c.className='ex skipped';
  c.innerHTML='<div class="ex-head"><div><div class="name">'+vName(it.ex,curAlt(d.id,it.ex))+'</div>'+
   '<div class="meta"><span class="pill reps">skipped today · back next session</span></div></div>'+
-  '<div class="setfoot" style="padding:0"><button>Undo</button></div></div>';
+  '<div class="setfoot u-p0"><button>Undo</button></div></div>';
  c.querySelector('button').addEventListener('click',()=>{ unskip(it); render(); });
  return c;
 }

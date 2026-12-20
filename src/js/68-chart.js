@@ -131,7 +131,7 @@ function openChart(exId,dId){
    '<div class="note">'+h.length+' session'+(h.length===1?'':'s')+' logged'+(sp.d?', '+inSpan.length+' in the last '+sp.lbl.toLowerCase():'')+'.'+trendTxt+
    (pts.some(p=>p.home)?' Ringed dots are home sessions.':'')+'</div>'+target+
    repRecordBlock(k)+incBlock(k)+variantBlock(exId,k)+
-   '<h5 style="margin:18px 0 8px">Sessions</h5><div id="histRows">'+histRows(h,k)+'</div>'+
+   '<h5 class="u-sec">Sessions</h5><div id="histRows">'+histRows(h,k)+'</div>'+
    (h.length?'<div class="note">Tap a session\'s top set to see and correct each set — the top set, reps and volume follow, and it saves straight away. '+
     'Sessions before 23 Sep only kept the top set, so edit that directly. × deletes a whole session. Tap Gym / Home to move that day\'s session to the other place.</div>':'');
   wireHistRows(k,exId,dId);
@@ -206,20 +206,20 @@ function wireHistRows(k,exId,dId){
 function repRecordBlock(k){
  const rr=repRecords(k), ns=REP_BUCKETS.filter(n=>rr[n]);
  if(!ns.length) return '';
- return '<h5 style="margin:18px 0 8px">Rep records</h5>'+ns.map(n=>'<div class="goal"><span class="nm">'+n+'+ reps</span>'+
-  '<span class="tg">'+rr[n].w+'kg</span><span class="dt" style="margin-left:8px">'+shortDate(rr[n].date)+'</span></div>').join('')+
+ return '<h5 class="u-sec">Rep records</h5>'+ns.map(n=>'<div class="goal"><span class="nm">'+n+'+ reps</span>'+
+  '<span class="tg">'+rr[n].w+'kg</span><span class="dt u-ml8">'+shortDate(rr[n].date)+'</span></div>').join('')+
   '<div class="note">Heaviest weight you\'ve done for at least that many reps. Beating any row is a PB.</div>';
 }
 function incBlock(k){
- return '<div class="erow" style="margin-top:14px"><div class="en"><b>Weight jump</b>'+
+ return '<div class="erow u-mt14"><div class="en"><b>Weight jump</b>'+
   '<small>How much to add when every set hits its target'+(incFor(k)===0?' — 0 means bodyweight, reps only':'')+'.</small></div>'+
-  '<input id="incInput" inputmode="decimal" value="'+incFor(k)+'" style="width:64px"><span class="small" style="margin-left:6px">kg</span></div>';
+  '<input id="incInput" inputmode="decimal" value="'+incFor(k)+'" class="u-w64"><span class="small u-ml6">kg</span></div>';
 }
 function variantBlock(exId,activeKey){
  const vm=variantMap(exId), keys=Object.keys(vm);
  if(keys.length<2) return '<div class="note">Tracked separately from other variations, so the numbers stay comparable.</div>';
  let rows=keys.map(k=>({k,nm:vm[k],b:pbOf(k)})).filter(x=>x.b).sort((a,b)=>b.b.w-a.b.w);
- return '<h5 style="margin:18px 0 8px">All variations</h5>'+
+ return '<h5 class="u-sec">All variations</h5>'+
   rows.map(r=>'<div class="cue"><span class="n">'+(r.k===activeKey?'●':'·')+'</span><span><b>'+r.nm+'</b> — '+
    r.b.w+'kg'+(r.b.reps?' × '+r.b.reps:'')+', '+r.b.sessions+' session'+(r.b.sessions===1?'':'s')+'</span></div>').join('')+
   '<div class="note">Machines and free weights are not directly comparable, so each keeps its own record. Use this list to see where you stand on whichever one is free.</div>';
@@ -231,6 +231,6 @@ function cutBands(byDate,t0,t1,xAt,pt,ih){ if(!byDate||t1<=t0||!phases.length) r
  let h=''; phases.forEach(p=>{ if(p.kind!=='cut') return;
   const a=Math.max(t0,Date.parse(p.start)), b=Math.min(t1,Date.parse(p.stopped||today()));
   if(b<a) return; const x0=xAt((a-t0)/(t1-t0)), x1=Math.max(x0+3,xAt((b-t0)/(t1-t0)));
-  h+='<rect class="cx-cut" style="fill:var(--accent);fill-opacity:.13;stroke:none" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
-   (x1-x0>22?'<text class="cx-cutl" style="fill:var(--muted);font-size:9px;font-weight:700" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
+  h+='<rect class="cx-cut u-cutband" x="'+x0.toFixed(1)+'" y="'+pt+'" width="'+(x1-x0).toFixed(1)+'" height="'+ih+'"/>'+
+   (x1-x0>22?'<text class="cx-cutl u-cutlbl" x="'+(x0+3).toFixed(1)+'" y="'+(pt+9)+'">Cut</text>':''); });
  return h; }

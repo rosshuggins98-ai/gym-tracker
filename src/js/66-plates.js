@@ -24,13 +24,13 @@ function openPlates(exId,dId){
  document.getElementById('plateTitle').textContent='Plates — '+exName(exId);
  const seed=(dId&&curTop(dId,exId)!==null)?curTop(dId,exId):(bestOf(hkey(exId,swaps[exId]||null))||BARWEIGHT*2);
  const body=document.getElementById('plateBody');
- body.innerHTML='<div class="step" style="justify-content:center">'+
+ body.innerHTML='<div class="step u-jcenter">'+
    '<span class="sv">Bar</span><button class="sb" id="barMinus">&minus;</button>'+
    '<span class="sv" id="barVal">'+BARWEIGHT+'kg</span><button class="sb" id="barPlus">+</button></div>'+
-  '<div style="max-width:170px;margin:14px auto 4px"><input id="plateTarget" inputmode="decimal" value="'+seed+'" '+
+  '<div class="u-narrow"><input id="plateTarget" inputmode="decimal" value="'+seed+'" '+
    'style="width:100%;background:var(--card2);border:1px solid var(--line);border-radius:11px;color:var(--text);'+
    'font-family:inherit;font-weight:700;font-size:20px;text-align:center;padding:12px 4px;outline:none"></div>'+
-  '<div class="note" style="text-align:center;margin-top:0">target total, kg</div>'+
+  '<div class="note u-center u-mt0">target total, kg</div>'+
   '<div id="plateResult"></div>';
  const tI=document.getElementById('plateTarget');
  const refresh=()=>{ const v=parseFloat(tI.value); renderPlateResult(isNaN(v)?0:v); };
@@ -53,7 +53,7 @@ function renderPlateResult(target){
   '<div class="s"><b>'+r.perSide+'</b><span>Per side kg</span></div>'+
   '<div class="s"><b>'+r.achievedTotal+'</b><span>Total kg</span></div></div>';
  if(r.plates.length){
-  h+='<h5>Load per side, largest first</h5><div class="meta" style="margin:10px 2px 4px">'+
+  h+='<h5>Load per side, largest first</h5><div class="meta u-sub">'+
    r.plates.map(p=>'<span class="pill reps">'+p+'kg</span>').join('')+'</div>';
  } else {
   h+='<div class="note">Bar only — no plates needed.</div>';
